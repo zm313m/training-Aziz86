@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.env*
+# submitted nominations stay on this machine
+/data
+.DS_Store
