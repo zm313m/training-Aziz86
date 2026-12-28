@@ -11,8 +11,6 @@ export const requiredFields = [
   "department",
   "mobile",
   "email",
-  "managerName",
-  "managerTitle",
 ] as const;
 
 export const educationLevels = ["secondary", "diploma", "bachelor", "postgraduate"] as const;

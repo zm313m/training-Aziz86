@@ -55,9 +55,9 @@ export default async function RegisterPage({ params }: Props) {
         <div>
           <p className="mb-8 rounded-md border border-gold bg-[#fbf6ee] px-4 py-3">{d.formWarning}</p>
           <NominationForm
+            lang={lang}
             categoryId={category.id}
             programId={program.id}
-            programTitle={program.title[lang]}
             d={d}
           />
         </div>

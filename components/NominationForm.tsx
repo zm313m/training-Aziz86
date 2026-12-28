@@ -1,22 +1,23 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { submitNomination } from "@/lib/actions";
 import type { Dictionary } from "@/lib/dictionary";
+import type { Lang } from "@/lib/i18n";
 import { educationLevels, parseNomination, type FieldErrors, type FieldName } from "@/lib/nomination";
 import { buttonClass } from "./ButtonLink";
 import { FieldError, FormField } from "./FormField";
 import { FormSection } from "./FormSection";
-import { NominationSuccess } from "./NominationSuccess";
 
-type Props = { categoryId: string; programId: string; programTitle: string; d: Dictionary };
+type Props = { lang: Lang; categoryId: string; programId: string; d: Dictionary };
 type InputProps = Pick<React.ComponentProps<"input">, "type" | "inputMode" | "dir" | "autoComplete">;
 
-export function NominationForm({ categoryId, programId, programTitle, d }: Props) {
+export function NominationForm({ lang, categoryId, programId, d }: Props) {
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
-  const [reference, setReference] = useState("");
   const [pending, startTransition] = useTransition();
 
   function showErrors(found: FieldErrors) {
@@ -40,24 +41,13 @@ export function NominationForm({ categoryId, programId, programTitle, d }: Props
     startTransition(async () => {
       try {
         const result = await submitNomination(categoryId, programId, form);
-        if (result.status === "ok") setReference(result.reference);
+        if (result.status === "ok") router.push(`/${lang}/nomination/${result.token}`);
         else if (result.status === "invalid") showErrors(result.errors);
         else setMessage(d.saveFailed);
       } catch {
         setMessage(d.saveFailed);
       }
     });
-  }
-
-  if (reference) {
-    return (
-      <NominationSuccess
-        reference={reference}
-        programTitle={programTitle}
-        d={d}
-        onAnother={() => setReference("")}
-      />
-    );
   }
 
   const errorText = (name: FieldName) => {
@@ -93,9 +83,8 @@ export function NominationForm({ categoryId, programId, programTitle, d }: Props
         {input("email", undefined, { type: "email", inputMode: "email" })}
       </FormSection>
 
-      <FormSection title={d.nominator}>
-        {input("managerName")}
-        {input("managerTitle")}
+      <FormSection title={d.nomination}>
+        <p className="text-muted sm:col-span-2">{d.approvalNote}</p>
         <FormField name="reason" label={d.reason} hint={d.optional} error={errorText("reason")} wide>
           {(control) => <textarea {...control} rows={4} maxLength={600} />}
         </FormField>

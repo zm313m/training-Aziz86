@@ -37,3 +37,18 @@
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* No page margin, so the browser does not print the private address in it. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  .print-sheet {
+    border: 0;
+    box-shadow: none;
+    padding: 14mm;
+    print-color-adjust: exact;
+  }
+}
