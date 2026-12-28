@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { CategoryFolder } from "@/components/CategoryFolder";
 import { Container } from "@/components/Container";
 import { HomeHero } from "@/components/HomeHero";
-import { LibraryLink } from "@/components/LibraryLink";
 import { PrayerTimes, PrayerTimesLoading } from "@/components/PrayerTimes";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
@@ -32,7 +31,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             </li>
           ))}
         </ul>
-        <LibraryLink d={d} />
       </Container>
     </>
   );
