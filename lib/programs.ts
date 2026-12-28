@@ -261,10 +261,67 @@ export const categories: Category[] = [
     ],
   },
   {
+    id: "specialist",
+    title: t("الفئة التخصصية", "Specialist Staff"),
+    audience: t("القانونيون والمحاسبون والمهندسون واختصاصيو تقنية المعلومات", "Legal, accounting, engineering and IT specialists"),
+    summary: t("برامج مهنية تعمّق المعرفة في مجال التخصص.", "Professional programs that deepen knowledge in a specialist field."),
+    color: "#6b7276",
+    programs: [
+      {
+        id: "legal-drafting",
+        title: t("الصياغة القانونية للقرارات والعقود", "Legal Drafting of Decisions and Contracts"),
+        goal: t("تمكين القانونيين من صياغة قرارات وعقود إدارية واضحة ومحكمة.", "Enable legal staff to draft clear, sound administrative decisions and contracts."),
+        objectives: [
+          t("تحديد العناصر الأساسية للقرار الإداري.", "Identify the essential elements of an administrative decision."),
+          t("صياغة بنود لا تحتمل أكثر من تفسير.", "Draft clauses that allow only one interpretation."),
+          t("مراجعة العقود واكتشاف الثغرات.", "Review contracts and find gaps."),
+          t("إعداد مذكرة رأي قانوني مختصرة.", "Prepare a concise legal opinion."),
+        ],
+        start: "2027-01-31", days: 4, hours: 16, venue: hallB,
+      },
+      {
+        id: "financial-analysis",
+        title: t("التحليل المالي وإعداد الميزانية", "Financial Analysis and Budgeting"),
+        goal: t("تطوير قدرة المحاسبين على تحليل البيانات المالية وإعداد ميزانية واقعية.", "Develop accountants' ability to analyse financial data and prepare a realistic budget."),
+        objectives: [
+          t("قراءة التقارير المالية وتفسيرها.", "Read and interpret financial reports."),
+          t("تقدير المصروفات والإيرادات.", "Estimate expenses and revenue."),
+          t("تحليل الانحراف بين المخطط والفعلي.", "Analyse differences between planned and actual figures."),
+          t("عرض النتائج المالية لغير المختصين.", "Present financial results to non-specialists."),
+        ],
+        start: "2027-04-11", days: 5, hours: 20, venue: lab,
+      },
+      {
+        id: "engineering-supervision",
+        title: t("الإشراف الهندسي على المشاريع", "Engineering Project Supervision"),
+        goal: t("رفع كفاءة المهندسين في متابعة تنفيذ المشاريع وضبط جودتها.", "Raise engineers' skill in following project work and controlling its quality."),
+        objectives: [
+          t("مراجعة المخططات والمواصفات الفنية.", "Review drawings and technical specifications."),
+          t("متابعة تقدم الأعمال وفق الجدول الزمني.", "Track progress against the schedule."),
+          t("توثيق الملاحظات في تقارير الموقع.", "Record observations in site reports."),
+          t("تطبيق متطلبات السلامة في الموقع.", "Apply site safety requirements."),
+        ],
+        start: "2027-05-23", days: 4, hours: 20, venue: hallA,
+      },
+      {
+        id: "information-security",
+        title: t("أمن المعلومات وحماية البيانات", "Information Security and Data Protection"),
+        goal: t("تعزيز قدرة المختصين على حماية أنظمة الجهة وبياناتها.", "Strengthen specialists' ability to protect the organisation's systems and data."),
+        objectives: [
+          t("تصنيف البيانات حسب حساسيتها.", "Classify data by sensitivity."),
+          t("تقييم المخاطر الأمنية الشائعة.", "Assess common security risks."),
+          t("ضبط صلاحيات الوصول إلى الأنظمة.", "Control access to systems."),
+          t("إعداد خطة للاستجابة للحوادث.", "Prepare an incident response plan."),
+        ],
+        start: "2027-06-20", days: 3, hours: 15, venue: lab,
+      },
+    ],
+  },
+  {
     id: "development",
     title: t("كوادر التطوير", "Development Cadres"),
     audience: t("العاملون في التطوير الإداري والتدريب والتحول الرقمي", "Staff in administrative development, training and digital transformation"),
-    summary: t("برامج تخصصية لمن يقودون التحسين داخل جهاتهم.", "Specialist programs for those who drive improvement in their organisations."),
+    summary: t("برامج لمن يقودون التحسين داخل جهاتهم.", "For those who drive improvement in their organisations."),
     color: "#2b2f32",
     programs: [
       {
