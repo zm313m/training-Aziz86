@@ -11,7 +11,7 @@ export function NominationSuccess({ reference, programTitle, d, onAnother }: Pro
   useEffect(() => heading.current?.focus(), []);
 
   return (
-    <section className="rounded-lg border border-line border-t-4 border-t-[#1f7a6d] p-6">
+    <section className="rounded-lg border border-line border-t-4 border-t-gold-dark p-6">
       <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none focus-visible:shadow-none">{d.successTitle}</h2>
       <p className="mt-1">{programTitle}</p>
       <p className="mt-5 text-sm text-muted">{d.reference}</p>

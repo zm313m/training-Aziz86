@@ -108,7 +108,7 @@ export function NominationForm({ categoryId, programId, programTitle, d }: Props
             name="consent"
             aria-invalid={Boolean(errors.consent)}
             aria-describedby={errors.consent ? "consent-error" : undefined}
-            className="mt-1 size-5 shrink-0 accent-petrol"
+            className="mt-1 size-5 shrink-0 accent-gold-dark"
           />
           <span>{d.consent}</span>
         </label>

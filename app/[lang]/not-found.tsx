@@ -7,11 +7,11 @@ export default function NotFound() {
     <Container className="space-y-8 py-16">
       <div lang="ar" dir="rtl">
         <h1 className="text-2xl font-bold">الصفحة غير موجودة</h1>
-        <Link href="/ar" className="inline-block py-2 text-petrol underline">العودة إلى الرئيسية</Link>
+        <Link href="/ar" className="inline-block py-2 text-gold-dark underline">العودة إلى الرئيسية</Link>
       </div>
       <div lang="en" dir="ltr">
         <h2 className="text-2xl font-bold">Page not found</h2>
-        <Link href="/en" className="inline-block py-2 text-petrol underline">Back to home</Link>
+        <Link href="/en" className="inline-block py-2 text-gold-dark underline">Back to home</Link>
       </div>
     </Container>
   );

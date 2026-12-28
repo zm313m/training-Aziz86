@@ -12,10 +12,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
-      <section className="bg-petrol text-white">
+      <section className="bg-charcoal text-white">
         <Container className="py-12 sm:py-16">
           <h1 className="text-4xl font-bold sm:text-5xl">{d.siteTitle}</h1>
-          <p className="mt-2 text-xl font-semibold text-sand sm:text-2xl">{d.season}</p>
+          <p className="mt-2 text-xl font-semibold text-gold sm:text-2xl">{d.season}</p>
           <p className="mt-5 max-w-xl text-lg text-white/90">{d.heroText}</p>
         </Container>
       </section>

@@ -37,7 +37,7 @@ export const categories: Category[] = [
     title: t("القيادات العليا", "Senior Leadership"),
     audience: t("الوكلاء والوكلاء المساعدون ومن في حكمهم", "Undersecretaries, assistant undersecretaries and equivalents"),
     summary: t("برامج في رسم التوجهات وقيادة التغيير على مستوى الجهة.", "Setting direction and leading change across the whole organisation."),
-    color: "#0b4f6c",
+    color: "#3f4447",
     programs: [
       {
         id: "strategic-leadership",
@@ -94,7 +94,7 @@ export const categories: Category[] = [
     title: t("القيادات الوسطى", "Middle Management"),
     audience: t("مديرو الإدارات ومن في حكمهم", "Department directors and equivalents"),
     summary: t("برامج تربط الخطة الاستراتيجية بعمل الإدارات اليومي.", "Connecting the strategic plan to the daily work of departments."),
-    color: "#1f7a6d",
+    color: "#775a2c",
     programs: [
       {
         id: "operational-planning",
@@ -151,7 +151,7 @@ export const categories: Category[] = [
     title: t("القيادات الإشرافية", "Supervisory Level"),
     audience: t("المراقبون ورؤساء الأقسام", "Controllers and section heads"),
     summary: t("برامج لمن يقود موظفين للمرة الأولى أو يشرف على قسم.", "For first-time managers and those who run a section."),
-    color: "#8a5a00",
+    color: "#5f676b",
     programs: [
       {
         id: "supervision-basics",
@@ -208,7 +208,7 @@ export const categories: Category[] = [
     title: t("الوظائف التنفيذية", "Operational Staff"),
     audience: t("الموظفون في الوظائف التنفيذية والإدارية", "Staff in operational and administrative jobs"),
     summary: t("برامج ترفع جودة الإنجاز اليومي وخدمة المراجعين.", "Raising the quality of daily work and service to visitors."),
-    color: "#a23b3b",
+    color: "#8c6a35",
     programs: [
       {
         id: "customer-service",
@@ -265,7 +265,7 @@ export const categories: Category[] = [
     title: t("كوادر التطوير", "Development Cadres"),
     audience: t("العاملون في التطوير الإداري والتدريب والتحول الرقمي", "Staff in administrative development, training and digital transformation"),
     summary: t("برامج تخصصية لمن يقودون التحسين داخل جهاتهم.", "Specialist programs for those who drive improvement in their organisations."),
-    color: "#5b4a99",
+    color: "#2b2f32",
     programs: [
       {
         id: "training-needs",

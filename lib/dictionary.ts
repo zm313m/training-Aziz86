@@ -66,7 +66,7 @@ const ar = {
 export type Dictionary = typeof ar;
 
 const en: Dictionary = {
-  org: "Civil Service Bureau",
+  org: "Civil Service Commission",
   country: "State of Kuwait",
   siteTitle: "Training Programs",
   season: "Training season 2026-2027",

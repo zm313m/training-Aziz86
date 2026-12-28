@@ -17,7 +17,7 @@ export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
       href={pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`)}
       lang={other}
       onClick={() => rememberLang(other)}
-      className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-white/40 px-4 font-semibold text-white transition-colors hover:bg-white/10"
+      className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-[#7d8484] px-4 font-semibold text-ink transition-colors hover:bg-mist"
     >
       {label}
     </a>

@@ -5,13 +5,16 @@
 }
 
 @theme {
-  --color-ink: #12262f;
-  --color-muted: #51646d;
-  --color-line: #d3dde1;
-  --color-mist: #eef3f5;
-  --color-petrol: #0a3a4f;
-  --color-petrol-dark: #072b3b;
-  --color-sand: #f3c969;
+  --color-ink: #2b2f32;
+  --color-muted: #5b6266;
+  --color-line: #d9dbdc;
+  --color-mist: #f5f3f0;
+  /* From the logo: grey and gold, with darker shades for readable text */
+  --color-grey: #909696;
+  --color-gold: #ccae84;
+  --color-charcoal: #3f4447;
+  --color-gold-dark: #775a2c;
+  --color-gold-deep: #5e4620;
   --color-danger: #a8201a;
 }
 
@@ -25,9 +28,9 @@
     text-wrap: balance;
   }
   :focus-visible {
-    outline: 3px solid var(--color-sand);
+    outline: 3px solid var(--color-gold);
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--color-petrol-dark);
+    box-shadow: 0 0 0 2px var(--color-charcoal);
   }
 }
 

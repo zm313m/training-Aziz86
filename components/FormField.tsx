@@ -25,7 +25,7 @@ export function FormField({ name, label, hint, error, wide, children }: Props) {
       {children({
         id: name,
         name,
-        className: `block min-h-12 w-full rounded-md border bg-white px-3 py-2 ${error ? "border-2 border-danger" : "border-[#7b8f98]"}`,
+        className: `block min-h-12 w-full rounded-md border bg-white px-3 py-2 ${error ? "border-2 border-danger" : "border-[#7d8484]"}`,
         "aria-invalid": Boolean(error),
         "aria-describedby": describedBy || undefined,
       })}
