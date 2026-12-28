@@ -1,5 +1,6 @@
 import type { Dictionary } from "./dictionary";
 import { kuwaitDay } from "./i18n";
+import { findProgram } from "./programs";
 
 // Shared by the form (instant feedback) and the server (the check that counts).
 
@@ -15,12 +16,15 @@ export const requiredFields = [
   "email",
 ] as const;
 
+/** The most programs one participant may request in the season. */
+export const maxPrograms = 3;
+
 export const educationLevels = ["secondary", "diploma", "bachelor", "postgraduate"] as const;
 
-export type FieldName = (typeof requiredFields)[number] | "reason" | "consent";
+export type FieldName = (typeof requiredFields)[number] | "reason" | "consent" | "programs";
 export type ErrorCode = keyof Dictionary["errors"];
 export type FieldErrors = Partial<Record<FieldName, ErrorCode>>;
-export type Nomination = Record<Exclude<FieldName, "consent">, string>;
+export type Nomination = Record<Exclude<FieldName, "consent" | "programs">, string>;
 
 /** Turns Arabic-Indic and Persian digits into 0-9. */
 const latinDigits = (value: string) =>
@@ -29,13 +33,17 @@ const latinDigits = (value: string) =>
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
 
 /** True for a real YYYY-MM-DD day from 1950 up to today. */
-function isPastDay(value: string) {
+export function isPastDay(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const day = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value) && value >= "1950-01-01" && value <= kuwaitDay();
 }
 
-export function parseNomination(form: FormData): { values: Nomination; errors: FieldErrors } {
+export function parseNomination(form: FormData): {
+  values: Nomination;
+  programs: string[];
+  errors: FieldErrors;
+} {
   const read = (name: string) => {
     const value = form.get(name);
     return typeof value === "string" ? value.trim() : "";
@@ -61,7 +69,11 @@ export function parseNomination(form: FormData): { values: Nomination; errors: F
   if (!errors.education && !(educationLevels as readonly string[]).includes(values.education)) {
     errors.education = "required";
   }
+  const programs = [...new Set(form.getAll("program").filter((key) => typeof key === "string"))];
+  if (programs.length === 0 || !programs.every(findProgram)) errors.programs = "programs";
+  else if (programs.length > maxPrograms) errors.programs = "programsLimit";
+
   if (form.get("consent") !== "on") errors.consent = "consent";
 
-  return { values, errors };
+  return { values, programs, errors };
 }

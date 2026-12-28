@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Container } from "@/components/Container";
+import { NominationDate } from "@/components/NominationDate";
 import { NominationForm } from "@/components/NominationForm";
 import { PageHeading } from "@/components/PageHeading";
-import { ProgramFacts } from "@/components/ProgramFacts";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
-import { categories, getProgram } from "@/lib/programs";
+import { getProgram, programKey } from "@/lib/programs";
 
 type Props = { params: Promise<{ lang: string; category: string; program: string }> };
 
-export const generateStaticParams = () =>
-  categories.flatMap((c) => c.programs.map((p) => ({ category: c.id, program: p.id })));
+// Rendered on each visit, because the form shows today's date.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -41,26 +41,12 @@ export default async function RegisterPage({ params }: Props) {
       >
         {d.formIntro}
       </PageHeading>
-      <div className="grid gap-8 lg:grid-cols-[1fr_18rem] lg:gap-10">
-        <aside
-          className="self-start rounded-lg border-t-4 bg-mist p-5 lg:order-last"
-          style={{ borderColor: category.color }}
-        >
-          <p className="text-sm text-muted">{category.title[lang]}</p>
-          <h2 className="mb-5 text-xl font-bold">
-            <Link href={programHref} className="underline-offset-4 hover:underline">{program.title[lang]}</Link>
-          </h2>
-          <ProgramFacts program={program} lang={lang} d={d} />
-        </aside>
-        <div>
-          <p className="mb-8 rounded-md border border-gold bg-[#fbf6ee] px-4 py-3">{d.formWarning}</p>
-          <NominationForm
-            lang={lang}
-            categoryId={category.id}
-            programId={program.id}
-            d={d}
-          />
-        </div>
+      <div className="max-w-3xl">
+        <p className="mb-8 rounded-md border border-gold bg-[#fbf6ee] px-4 py-3">{d.formWarning}</p>
+        <Suspense fallback={<div aria-hidden="true" className="mb-8 h-[78px]" />}>
+          <NominationDate lang={lang} d={d} />
+        </Suspense>
+        <NominationForm lang={lang} firstProgram={programKey(found)} d={d} />
       </div>
     </Container>
   );

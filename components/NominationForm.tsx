@@ -8,14 +8,17 @@ import type { Lang } from "@/lib/i18n";
 import { educationLevels, parseNomination, type FieldErrors, type FieldName } from "@/lib/nomination";
 import { buttonClass } from "./ButtonLink";
 import { FieldError, FormField } from "./FormField";
+import { HireDateField } from "./HireDateField";
 import { FormSection } from "./FormSection";
+import { ProgramPicker } from "./ProgramPicker";
 
-type Props = { lang: Lang; categoryId: string; programId: string; d: Dictionary };
+type Props = { lang: Lang; firstProgram: string; d: Dictionary };
 type InputProps = Pick<React.ComponentProps<"input">, "type" | "inputMode" | "dir" | "autoComplete">;
 
-export function NominationForm({ lang, categoryId, programId, d }: Props) {
+export function NominationForm({ lang, firstProgram, d }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
+  const [programs, setPrograms] = useState([firstProgram]);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
@@ -23,6 +26,7 @@ export function NominationForm({ lang, categoryId, programId, d }: Props) {
   function showErrors(found: FieldErrors) {
     setErrors(found);
     setMessage(d.fixErrors);
+    if (found.programs) return document.getElementById("programs")?.focus();
     const first = Array.from(formRef.current?.elements ?? []).find(
       (el): el is HTMLInputElement => "name" in el && (el.name as string) in found,
     );
@@ -40,7 +44,7 @@ export function NominationForm({ lang, categoryId, programId, d }: Props) {
     setMessage("");
     startTransition(async () => {
       try {
-        const result = await submitNomination(categoryId, programId, form);
+        const result = await submitNomination(form);
         if (result.status === "ok") router.push(`/${lang}/nomination/${result.token}`);
         else if (result.status === "invalid") showErrors(result.errors);
         else setMessage(d.saveFailed);
@@ -55,20 +59,22 @@ export function NominationForm({ lang, categoryId, programId, d }: Props) {
     return code && d.errors[code];
   };
 
-  const input = (name: Exclude<FieldName, "consent" | "reason" | "education" | "fullName">, hint?: string, props?: InputProps) => (
+  const input = (name: Exclude<FieldName, "consent" | "reason" | "education" | "fullName" | "hireDate" | "programs">, hint?: string, props?: InputProps) => (
     <FormField name={name} label={d[name]} hint={hint} error={errorText(name)}>
       {(control) => <input type="text" autoComplete="off" {...control} {...props} />}
     </FormField>
   );
 
   return (
-    <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="space-y-8">
+    <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="space-y-10">
+      <ProgramPicker selected={programs} onChange={setPrograms} lang={lang} d={d} error={errorText("programs")} />
+
       <FormSection title={d.participant}>
         <FormField name="fullName" label={d.fullName} error={errorText("fullName")} wide>
           {(control) => <input type="text" autoComplete="off" {...control} />}
         </FormField>
         {input("civilId", d.civilIdHint, { inputMode: "numeric" })}
-        {input("hireDate", undefined, { type: "date" })}
+        <HireDateField lang={lang} d={d} error={errorText("hireDate")} />
         {input("jobTitle")}
         <FormField name="education" label={d.education} error={errorText("education")}>
           {(control) => (

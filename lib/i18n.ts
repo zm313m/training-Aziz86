@@ -21,6 +21,16 @@ export function formatDate(date: string, lang: Lang) {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** Formats a 24-hour HH:MM time as a 12-hour time in the chosen language. */
+export function formatTime(time: string, lang: Lang) {
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-KW-u-nu-latn" : "en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "UTC",
+  }).format(new Date(`2000-01-01T${time}:00Z`));
+}
+
 function plural(n: number, lang: Lang, ar: { two: string; few: string; many: string }, en: string) {
   if (lang === "en") return `${n} ${en}${n === 1 ? "" : "s"}`;
   if (n === 2) return ar.two;

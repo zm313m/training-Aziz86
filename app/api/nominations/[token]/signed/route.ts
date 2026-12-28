@@ -15,6 +15,7 @@ export async function POST(request: Request, { params }: Context) {
   try {
     const found = await findByToken((await params).token);
     if (!found) return refuse("failed", 404);
+    if (!found.canSign) return refuse("failed", 409);
 
     const file = (await request.formData()).get("file");
     if (!(file instanceof File) || file.size === 0) return refuse("missing", 400);

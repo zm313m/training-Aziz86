@@ -383,3 +383,15 @@ export function getProgram(categoryId: string, programId: string) {
   const program = category?.programs.find((p) => p.id === programId);
   return category && program ? { category, program } : undefined;
 }
+
+export type FoundProgram = NonNullable<ReturnType<typeof getProgram>>;
+
+/** A program's short address, such as "senior/governance". It is what forms send and what gets saved. */
+export const programKey = ({ category, program }: FoundProgram) => `${category.id}/${program.id}`;
+
+export function findProgram(key: string) {
+  const [categoryId, programId, ...rest] = key.split("/");
+  return rest.length === 0 ? getProgram(categoryId, programId ?? "") : undefined;
+}
+
+export const findPrograms = (keys: string[]) => keys.map(findProgram).filter((p) => p !== undefined);

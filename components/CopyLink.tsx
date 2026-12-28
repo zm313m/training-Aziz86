@@ -6,10 +6,10 @@ import { buttonClass } from "./ButtonLink";
 
 const noChange = () => () => {};
 
-/** Shows the current page's own address with a copy button. */
-export function CopyLink({ d }: { d: Dictionary }) {
+/** Shows the full address of a page on this site with a copy button. */
+export function CopyLink({ id, label, path, d }: { id: string; label: string; path: string; d: Dictionary }) {
   // The address is known only in the browser, so the server renders it empty.
-  const url = useSyncExternalStore(noChange, () => window.location.href, () => "");
+  const url = useSyncExternalStore(noChange, () => window.location.origin + path, () => "");
   const [message, setMessage] = useState("");
 
   async function copy() {
@@ -23,10 +23,10 @@ export function CopyLink({ d }: { d: Dictionary }) {
 
   return (
     <div>
-      <label htmlFor="page-link" className="mb-1 block font-semibold">{d.pageLink}</label>
+      <label htmlFor={id} className="mb-1 block font-semibold">{label}</label>
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
-          id="page-link"
+          id={id}
           readOnly
           dir="ltr"
           value={url}
