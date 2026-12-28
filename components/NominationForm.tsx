@@ -55,7 +55,7 @@ export function NominationForm({ lang, categoryId, programId, d }: Props) {
     return code && d.errors[code];
   };
 
-  const input = (name: Exclude<FieldName, "consent" | "reason" | "education">, hint?: string, props?: InputProps) => (
+  const input = (name: Exclude<FieldName, "consent" | "reason" | "education" | "fullName">, hint?: string, props?: InputProps) => (
     <FormField name={name} label={d[name]} hint={hint} error={errorText(name)}>
       {(control) => <input type="text" autoComplete="off" {...control} {...props} />}
     </FormField>
@@ -64,8 +64,11 @@ export function NominationForm({ lang, categoryId, programId, d }: Props) {
   return (
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="space-y-8">
       <FormSection title={d.participant}>
-        {input("fullName")}
-        {input("employeeNo", d.employeeNoHint, { inputMode: "numeric" })}
+        <FormField name="fullName" label={d.fullName} error={errorText("fullName")} wide>
+          {(control) => <input type="text" autoComplete="off" {...control} />}
+        </FormField>
+        {input("civilId", d.civilIdHint, { inputMode: "numeric" })}
+        {input("hireDate", undefined, { type: "date" })}
         {input("jobTitle")}
         <FormField name="education" label={d.education} error={errorText("education")}>
           {(control) => (

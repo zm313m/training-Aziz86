@@ -10,7 +10,10 @@ const nominationsFile = "nominations.jsonl";
 const signedFile = "signed.jsonl";
 const signedFolder = path.join(folder, "signed");
 
-export type SavedNomination = Nomination & {
+// Forms saved before these two fields were added do not have them.
+type AddedLater = "civilId" | "hireDate";
+
+export type SavedNomination = Omit<Nomination, AddedLater> & Partial<Pick<Nomination, AddedLater>> & {
   reference: string;
   /** Secret part of the nomination's own page address */
   token: string;

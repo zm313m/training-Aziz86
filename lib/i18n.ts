@@ -7,6 +7,10 @@ export const isLang = (value: string): value is Lang =>
 
 export const dirOf = (lang: Lang) => (lang === "ar" ? "rtl" : "ltr");
 
+/** The calendar day in Kuwait, as YYYY-MM-DD. */
+export const kuwaitDay = (time = new Date()) =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kuwait" }).format(time);
+
 /** Formats a YYYY-MM-DD date in the chosen language. */
 export function formatDate(date: string, lang: Lang) {
   return new Intl.DateTimeFormat(lang === "ar" ? "ar-KW-u-nu-latn-ca-gregory" : "en-GB", {

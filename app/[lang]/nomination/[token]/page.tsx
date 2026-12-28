@@ -7,7 +7,7 @@ import { PrintSheet } from "@/components/PrintSheet";
 import { SignedUpload } from "@/components/SignedUpload";
 import { StatusBadge } from "@/components/StatusBadge";
 import { dictionaries } from "@/lib/dictionary";
-import { formatDate, isLang } from "@/lib/i18n";
+import { formatDate, isLang, kuwaitDay } from "@/lib/i18n";
 import type { educationLevels } from "@/lib/nomination";
 import { getProgram } from "@/lib/programs";
 import { findByToken } from "@/lib/storage";
@@ -15,10 +15,6 @@ import { findByToken } from "@/lib/storage";
 type Props = { params: Promise<{ lang: string; token: string }> };
 
 export const dynamic = "force-dynamic";
-
-/** The calendar day in Kuwait, as YYYY-MM-DD. */
-const kuwaitDay = (iso: string) =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kuwait" }).format(new Date(iso));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -45,7 +41,8 @@ export default async function NominationPage({ params }: Props) {
     [d.reference, n.reference],
     [d.start, formatDate(program.start, lang)],
     [d.fullName, n.fullName],
-    [d.employeeNo, n.employeeNo],
+    [d.civilId, n.civilId ?? "-"],
+    [d.hireDate, n.hireDate ? formatDate(n.hireDate, lang) : "-"],
     [d.jobTitle, n.jobTitle],
     [d.education, d.educationOptions[n.education as (typeof educationLevels)[number]]],
     [d.entity, n.entity],
@@ -57,7 +54,7 @@ export default async function NominationPage({ params }: Props) {
 
   return (
     <Container className="py-8 sm:py-10 print:max-w-none print:p-0">
-      <div className="max-w-3xl space-y-8">
+      <div className="max-w-3xl space-y-8 print:max-w-none">
         <div className="space-y-5 print:hidden">
           <h1 className="text-3xl font-bold sm:text-4xl">{signed ? d.formTitle : d.signedTitle}</h1>
           <StatusBadge status={signed ? "received" : "pending"} d={d} />
@@ -85,7 +82,7 @@ export default async function NominationPage({ params }: Props) {
         <section className="rounded-lg border-t-4 border-gold bg-mist p-5 print:hidden">
           {signed && (
             <div className="mb-6 border-b border-line pb-5">
-              <p>{d.receivedOn}: <strong>{formatDate(kuwaitDay(signed.receivedAt), lang)}</strong></p>
+              <p>{d.receivedOn}: <strong>{formatDate(kuwaitDay(new Date(signed.receivedAt)), lang)}</strong></p>
               <a
                 href={`/api/nominations/${token}/signed`}
                 target="_blank"

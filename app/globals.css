@@ -45,6 +45,11 @@
 }
 
 @media print {
+  /* Slightly smaller text keeps a full form on one page. */
+  html {
+    font-size: 13px;
+  }
+
   .print-sheet {
     border: 0;
     box-shadow: none;

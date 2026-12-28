@@ -1,10 +1,12 @@
 import type { Dictionary } from "./dictionary";
+import { kuwaitDay } from "./i18n";
 
 // Shared by the form (instant feedback) and the server (the check that counts).
 
 export const requiredFields = [
   "fullName",
-  "employeeNo",
+  "civilId",
+  "hireDate",
   "jobTitle",
   "education",
   "entity",
@@ -26,6 +28,13 @@ const latinDigits = (value: string) =>
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
 
+/** True for a real YYYY-MM-DD day from 1950 up to today. */
+function isPastDay(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value) && value >= "1950-01-01" && value <= kuwaitDay();
+}
+
 export function parseNomination(form: FormData): { values: Nomination; errors: FieldErrors } {
   const read = (name: string) => {
     const value = form.get(name);
@@ -42,10 +51,11 @@ export function parseNomination(form: FormData): { values: Nomination; errors: F
   }
   if (values.reason.length > 600) errors.reason = "tooLong";
 
-  values.employeeNo = latinDigits(values.employeeNo);
+  values.civilId = latinDigits(values.civilId).replace(/\s/g, "");
   values.mobile = latinDigits(values.mobile).replace(/[\s-]/g, "");
 
-  if (!errors.employeeNo && !/^\d{3,8}$/.test(values.employeeNo)) errors.employeeNo = "employeeNo";
+  if (!errors.civilId && !/^\d{12}$/.test(values.civilId)) errors.civilId = "civilId";
+  if (!errors.hireDate && !isPastDay(values.hireDate)) errors.hireDate = "hireDate";
   if (!errors.mobile && !/^[24569]\d{7}$/.test(values.mobile)) errors.mobile = "mobile";
   if (!errors.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) errors.email = "email";
   if (!errors.education && !(educationLevels as readonly string[]).includes(values.education)) {
