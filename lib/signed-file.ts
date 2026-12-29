@@ -1,4 +1,5 @@
-export const maxSignedBytes = 10 * 1024 * 1024;
+// The published site cannot receive more than 4.5 MB in one request.
+export const maxSignedBytes = 4 * 1024 * 1024;
 
 export const signedTypes = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" } as const;
 export type SignedType = keyof typeof signedTypes;

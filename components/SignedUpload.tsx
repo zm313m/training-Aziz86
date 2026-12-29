@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
+import { shrinkImage } from "@/lib/shrink-image";
 import { maxSignedBytes, type UploadError } from "@/lib/signed-file";
 import { buttonClass } from "./ButtonLink";
 import { FieldError } from "./FormField";
@@ -15,8 +16,9 @@ export function SignedUpload({ token, d }: { token: string; d: Dictionary }) {
   const [sending, setSending] = useState(false);
 
   async function upload(): Promise<UploadError | null> {
-    const file = input.current?.files?.[0];
-    if (!file) return "missing";
+    const chosen = input.current?.files?.[0];
+    if (!chosen) return "missing";
+    const file = await shrinkImage(chosen, maxSignedBytes);
     if (file.size > maxSignedBytes) return "size";
     const body = new FormData();
     body.set("file", file);
