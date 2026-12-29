@@ -4,11 +4,12 @@ import { ChooseButton } from "@/components/ChooseButton";
 import { Container } from "@/components/Container";
 import { ObjectiveList } from "@/components/ObjectiveList";
 import { PageHeading } from "@/components/PageHeading";
+import { PageNav } from "@/components/PageNav";
 import { ProgramFacts } from "@/components/ProgramFacts";
 import { SelectionBar } from "@/components/SelectionBar";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
-import { categories, getProgram, programKey } from "@/lib/programs";
+import { categories, getProgram, programKey, type Program } from "@/lib/programs";
 
 type Props = { params: Promise<{ lang: string; category: string; program: string }> };
 
@@ -26,6 +27,8 @@ export default async function ProgramPage({ params }: Props) {
   if (!isLang(lang) || !found) notFound();
   const { category, program } = found;
   const d = dictionaries[lang];
+  const place = category.programs.indexOf(program);
+  const link = (p?: Program) => p && { title: p.title[lang], href: `/${lang}/${category.id}/${p.id}` };
 
   return (
     <Container className="py-8 sm:py-10">
@@ -58,6 +61,13 @@ export default async function ProgramPage({ params }: Props) {
           <ChooseButton program={programKey(found)} d={d} />
         </aside>
       </div>
+      <PageNav
+        label={d.programs}
+        previousLabel={d.previousProgram}
+        nextLabel={d.nextProgram}
+        previous={link(category.programs[place - 1])}
+        next={link(category.programs[place + 1])}
+      />
       <SelectionBar lang={lang} d={d} />
     </Container>
   );

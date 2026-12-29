@@ -19,8 +19,9 @@
 }
 
 @layer base {
-  /* Keeps focused controls clear of the selection bar */
+  /* Keeps the target of a jump clear of the menu and the selection bar */
   html {
+    scroll-padding-top: 5rem;
     scroll-padding-bottom: 9rem;
   }
   body {

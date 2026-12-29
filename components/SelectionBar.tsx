@@ -3,14 +3,12 @@
 import type { Dictionary } from "@/lib/dictionary";
 import { formatDate, type Lang } from "@/lib/i18n";
 import { useSelection } from "@/lib/use-selection";
-import { ButtonLink, buttonClass } from "./ButtonLink";
-
-type Props = { lang: Lang; d: Dictionary; /** Also show it before anything is chosen */ always?: boolean };
+import { ButtonLink } from "./ButtonLink";
 
 /** Stays at the bottom of the screen: the chosen program and the way to the form. */
-export function SelectionBar({ lang, d, always }: Props) {
+export function SelectionBar({ lang, d }: { lang: Lang; d: Dictionary }) {
   const { chosen } = useSelection();
-  if (!always && !chosen) return null;
+  if (!chosen) return null;
 
   return (
     <section
@@ -21,21 +19,15 @@ export function SelectionBar({ lang, d, always }: Props) {
         <div
           aria-live="polite"
           className="min-w-0 border-s-4 ps-3 leading-snug"
-          style={{ borderColor: chosen?.category.color ?? "var(--color-line)" }}
+          style={{ borderColor: chosen.category.color }}
         >
           <p className="text-sm text-muted">{d.yourChoice}</p>
-          <p className={chosen ? "font-bold" : "text-muted"}>{chosen ? chosen.program.title[lang] : d.nothingChosen}</p>
-          {chosen && (
-            <p className="hidden text-sm text-muted sm:block">
-              {chosen.category.title[lang]} | {formatDate(chosen.program.start, lang)}
-            </p>
-          )}
+          <p className="font-bold">{chosen.program.title[lang]}</p>
+          <p className="hidden text-sm text-muted sm:block">
+            {chosen.category.title[lang]} | {formatDate(chosen.program.start, lang)}
+          </p>
         </div>
-        {chosen ? (
-          <ButtonLink href={`/${lang}/register`}>{d.continueToForm}</ButtonLink>
-        ) : (
-          <button type="button" disabled className={buttonClass}>{d.continueToForm}</button>
-        )}
+        <ButtonLink href={`/${lang}/register`}>{d.continueToForm}</ButtonLink>
       </div>
     </section>
   );

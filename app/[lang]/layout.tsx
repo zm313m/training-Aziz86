@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SiteNav } from "@/components/SiteNav";
 import { dictionaries } from "@/lib/dictionary";
 import { dirOf, isLang, langs } from "@/lib/i18n";
 import "../globals.css";
@@ -35,10 +36,11 @@ export default async function LangLayout({ children, params }: Props & { childre
   return (
     <html lang={lang} dir={dirOf(lang)} className={plex.variable}>
       <body className="flex min-h-dvh flex-col font-sans">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-white focus:p-3">
           {d.skip}
         </a>
         <SiteHeader lang={lang} d={d} />
+        <SiteNav lang={lang} d={d} />
         <main id="main">{children}</main>
         <SiteFooter d={d} />
       </body>
