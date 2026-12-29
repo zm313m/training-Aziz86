@@ -28,7 +28,7 @@ export type Employee = Record<(typeof requiredFields)[number], string>;
 export type Nomination = Employee & { reason: string };
 
 /** Turns Arabic-Indic and Persian digits into 0-9. */
-const latinDigits = (value: string) =>
+export const latinDigits = (value: string) =>
   value
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0));

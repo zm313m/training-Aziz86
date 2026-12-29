@@ -1,0 +1,59 @@
+import { notFound } from "next/navigation";
+import { AdminPage } from "@/components/admin/AdminPage";
+import { ApprovalForm } from "@/components/ApprovalForm";
+import { buttonClass } from "@/components/ButtonLink";
+import { DetailList } from "@/components/DetailList";
+import { RejectionNote } from "@/components/RejectionNote";
+import { RequestedProgram } from "@/components/RequestedProgram";
+import { StatusBadge } from "@/components/StatusBadge";
+import { decideAsAdmin } from "@/lib/admin-actions";
+import { requireAdmin } from "@/lib/admin-session";
+import { findRequest } from "@/lib/admin-store";
+import { adminTexts } from "@/lib/admin-texts";
+import { dictionaries } from "@/lib/dictionary";
+import { isLang } from "@/lib/i18n";
+import { nominationDetails } from "@/lib/nomination-details";
+import { summarise } from "@/lib/programs";
+
+export { adminMetadata as generateMetadata } from "@/lib/admin-metadata";
+
+export default async function AdminRequest({ params }: { params: Promise<{ lang: string; id: string }> }) {
+  const { lang, id } = await params;
+  if (!isLang(lang)) notFound();
+  const found = await findRequest(await requireAdmin(lang), id);
+  if (!found) notFound();
+  const { program, decision, rejectionReason, signedAt } = found;
+  const d = dictionaries[lang];
+  const t = adminTexts[lang];
+
+  return (
+    <AdminPage title={t.request} lang={lang} d={d} t={t}>
+      <div className="max-w-3xl space-y-8">
+        <div className="flex flex-wrap items-center gap-4">
+          <StatusBadge status={signedAt ? "received" : (decision ?? "review")} d={d} />
+          {signedAt && (
+            <a href={`/api/admin/requests/${id}/signed`} target="_blank" rel="noreferrer" className={buttonClass}>
+              {t.signedForm}
+            </a>
+          )}
+        </div>
+        <section className="rounded-lg border-t-4 border-gold bg-mist p-5">
+          <h2 className="mb-4 text-xl font-bold">{d.participant}</h2>
+          <DetailList items={await nominationDetails(found, lang, d)} />
+        </section>
+        {rejectionReason && <RejectionNote reason={rejectionReason} d={d} />}
+        {decision ? (
+          <section>
+            <h2 className="mb-3 text-xl font-bold">{d.requestedProgram}</h2>
+            <RequestedProgram program={program} decision={decision} lang={lang} d={d} />
+          </section>
+        ) : (
+          <>
+            <p className="text-lg text-muted">{t.decideIntro}</p>
+            <ApprovalForm save={decideAsAdmin.bind(null, id)} program={summarise(program)} lang={lang} d={d} />
+          </>
+        )}
+      </div>
+    </AdminPage>
+  );
+}

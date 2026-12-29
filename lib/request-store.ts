@@ -1,7 +1,7 @@
 import type { ErrorCode, Nomination } from "./nomination";
 import { toProgram, type ProgramRow } from "./program-store";
 import { season, type Program } from "./programs";
-import { signedTypes, type SignedType } from "./signed-file";
+import { signedTypes, type SignedForm, type SignedType } from "./signed-file";
 import { call } from "./supabase";
 
 export type Decision = "approved" | "rejected";
@@ -17,7 +17,7 @@ export type SavedRequest = Nomination & {
   signedAt?: Date;
 };
 
-type Row = {
+export type RequestRow = {
   reference: string;
   full_name: string;
   civil_id: string;
@@ -30,7 +30,7 @@ type Row = {
   email: string;
   reason: string | null;
   submitted_at: string;
-  manager_token: string | null;
+  manager_token?: string | null;
   decision: Decision | null;
   rejection_reason: string | null;
   signed_at: string | null;
@@ -54,30 +54,32 @@ export const saveRequest = (programId: string, values: Nomination) =>
     p_reason: values.reason,
   });
 
+export const toRequest = (row: RequestRow): SavedRequest => ({
+  reference: row.reference,
+  managerToken: row.manager_token ?? undefined,
+  submittedAt: new Date(row.submitted_at),
+  program: toProgram(row.program),
+  fullName: row.full_name,
+  civilId: row.civil_id,
+  hireDate: row.hire_date,
+  jobTitle: row.job_title,
+  education: row.education,
+  entity: row.entity,
+  department: row.department,
+  mobile: row.mobile,
+  email: row.email,
+  reason: row.reason ?? "",
+  decision: row.decision ?? undefined,
+  rejectionReason: row.rejection_reason ?? undefined,
+  signedAt: row.signed_at ? new Date(row.signed_at) : undefined,
+});
+
 async function find(field: "p_participant_token" | "p_manager_token", token: string): Promise<SavedRequest | undefined> {
   if (!/^[\w-]{32}$/.test(token)) return undefined;
-  const row = await call<Row | null>("get_request", { [field]: token });
-  if (!row) return undefined;
-  return {
-    reference: row.reference,
-    managerToken: row.manager_token ?? undefined,
-    submittedAt: new Date(row.submitted_at),
-    program: toProgram(row.program),
-    fullName: row.full_name,
-    civilId: row.civil_id,
-    hireDate: row.hire_date,
-    jobTitle: row.job_title,
-    education: row.education,
-    entity: row.entity,
-    department: row.department,
-    mobile: row.mobile,
-    email: row.email,
-    reason: row.reason ?? "",
-    decision: row.decision ?? undefined,
-    rejectionReason: row.rejection_reason ?? undefined,
-    signedAt: row.signed_at ? new Date(row.signed_at) : undefined,
-  };
+  const row = await call<RequestRow | null>("get_request", { [field]: token });
+  return row ? toRequest(row) : undefined;
 }
+
 
 /** Finds a request by the participant's private address. */
 export const findByToken = (token: string) => find("p_participant_token", token);
@@ -101,8 +103,5 @@ export async function saveSignedFile(token: string, type: SignedType, bytes: Uin
 
 export async function readSignedFile(token: string) {
   if (!/^[\w-]{32}$/.test(token)) return undefined;
-  const found = await call<{ reference: string; type: string; file: string } | null>("get_signed_form", {
-    p_participant_token: token,
-  });
-  return found ? { ...found, file: Buffer.from(found.file, "base64") } : undefined;
+  return call<SignedForm | null>("get_signed_form", { p_participant_token: token });
 }

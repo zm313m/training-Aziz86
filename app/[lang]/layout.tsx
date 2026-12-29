@@ -42,7 +42,7 @@ export default async function LangLayout({ children, params }: Props & { childre
         <SiteHeader lang={lang} d={d} />
         <SiteNav lang={lang} d={d} />
         <main id="main">{children}</main>
-        <SiteFooter d={d} />
+        <SiteFooter lang={lang} d={d} />
       </body>
     </html>
   );

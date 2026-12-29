@@ -3,6 +3,8 @@ export const maxSignedBytes = 4 * 1024 * 1024;
 
 export const signedTypes = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" } as const;
 export type SignedType = keyof typeof signedTypes;
+/** A saved form, with its file as base64 */
+export type SignedForm = { reference: string; type: string; file: string };
 export type UploadError = "missing" | "type" | "size" | "failed";
 
 const signatures: [SignedType, number[]][] = [

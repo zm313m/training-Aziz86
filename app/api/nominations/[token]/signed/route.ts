@@ -1,4 +1,5 @@
 import { findByToken, readSignedFile, saveSignedFile } from "@/lib/request-store";
+import { showSignedForm } from "@/lib/show-signed-form";
 import { detectType, maxSignedBytes, type UploadError } from "@/lib/signed-file";
 
 type Context = { params: Promise<{ token: string }> };
@@ -37,15 +38,5 @@ export async function POST(request: Request, { params }: Context) {
 /** Shows the signed form to whoever holds the private address. */
 export async function GET(_request: Request, { params }: Context) {
   const { token } = await params;
-  const signed = await readSignedFile(token);
-  if (!signed) return new Response(null, { status: 404 });
-
-  return new Response(new Uint8Array(signed.file), {
-    headers: {
-      "Content-Type": signed.type,
-      "Content-Disposition": `inline; filename="${signed.reference}.${signed.type.split("/")[1]}"`,
-      "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return showSignedForm(await readSignedFile(token));
 }

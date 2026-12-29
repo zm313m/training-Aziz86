@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { decide } from "@/lib/actions";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
 import { maxReason } from "@/lib/nomination";
@@ -11,13 +10,19 @@ import { buttonClass } from "./ButtonLink";
 import { FormField } from "./FormField";
 import { ProgramCard } from "./ProgramCard";
 
-type Props = { managerToken: string; program: ProgramSummary; lang: Lang; d: Dictionary };
+type Props = {
+  /** Saves the decision, for this request only */
+  save: (decision: string, reason: string) => Promise<"ok" | "failed">;
+  program: ProgramSummary;
+  lang: Lang;
+  d: Dictionary;
+};
 
 const rejectClass =
   "min-h-12 rounded-md border-2 border-danger bg-white px-6 font-semibold text-danger transition-colors hover:bg-mist disabled:opacity-60";
 
 /** The manager approves the request, or rejects it with a reason. */
-export function ApprovalForm({ managerToken, program, lang, d }: Props) {
+export function ApprovalForm({ save, program, lang, d }: Props) {
   const router = useRouter();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -35,7 +40,7 @@ export function ApprovalForm({ managerToken, program, lang, d }: Props) {
     setError("");
     setMessage("");
     startTransition(async () => {
-      const result = await decide(managerToken, decision, reason).catch(() => "failed");
+      const result = await save(decision, reason).catch(() => "failed");
       if (result === "ok") router.refresh();
       else setMessage(d.approvalFailed);
     });

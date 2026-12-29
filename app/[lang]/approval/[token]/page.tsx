@@ -6,6 +6,7 @@ import { DetailList } from "@/components/DetailList";
 import { RejectionNote } from "@/components/RejectionNote";
 import { RequestedProgram } from "@/components/RequestedProgram";
 import { StatusBadge } from "@/components/StatusBadge";
+import { decide } from "@/lib/actions";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
 import { nominationDetails } from "@/lib/nomination-details";
@@ -53,7 +54,7 @@ export default async function ApprovalPage({ params }: Props) {
             <RequestedProgram program={program} decision={decision} lang={lang} d={d} />
           </section>
         ) : (
-          <ApprovalForm managerToken={token} program={summarise(program)} lang={lang} d={d} />
+          <ApprovalForm save={decide.bind(null, token)} program={summarise(program)} lang={lang} d={d} />
         )}
       </div>
     </Container>
