@@ -7,7 +7,6 @@ import { NominationForm } from "@/components/NominationForm";
 import { PageHeading } from "@/components/PageHeading";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
-import { accountsReady } from "@/lib/account-store";
 import { getPrograms } from "@/lib/program-store";
 import { summarise } from "@/lib/programs";
 import { getEmployee } from "@/lib/session";
@@ -43,7 +42,6 @@ export default async function RegisterPage({ params }: Props) {
         </Suspense>
         <NominationForm
           programs={(await getPrograms()).map(summarise)}
-          accountsReady={accountsReady}
           employee={await getEmployee()}
           lang={lang}
           d={d}

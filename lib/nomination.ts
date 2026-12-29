@@ -24,6 +24,11 @@ export type FieldName = (typeof requiredFields)[number] | "reason" | "consent" |
 export type ErrorCode = keyof Dictionary["errors"];
 export type FieldErrors = Partial<Record<FieldName, ErrorCode>>;
 export type Employee = Record<(typeof requiredFields)[number], string>;
+
+/** What an employee registers once on the home page */
+export const savedFields = ["fullName", "civilId", "mobile", "education"] as const;
+export type SavedEmployee = Pick<Employee, (typeof savedFields)[number]>;
+
 export type Nomination = Employee & { reason: string };
 
 /** Turns Arabic-Indic and Persian digits into 0-9. */
@@ -67,6 +72,15 @@ export function parseEmployee(form: FormData): { values: Employee; errors: Field
     errors.education = "required";
   }
   return { values, errors };
+}
+
+/** Checks only the details that are registered on the home page. */
+export function parseSavedEmployee(form: FormData): { values: SavedEmployee; errors: FieldErrors } {
+  const all = parseEmployee(form);
+  const { fullName, civilId, mobile, education } = all.values;
+  const errors: FieldErrors = {};
+  for (const name of savedFields) if (all.errors[name]) errors[name] = all.errors[name];
+  return { values: { fullName, civilId, mobile, education }, errors };
 }
 
 export function parsePassword(form: FormData): { value: string; error?: ErrorCode } {

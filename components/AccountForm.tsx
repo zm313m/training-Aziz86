@@ -77,7 +77,7 @@ export function AccountForm({ mode, employee, onDone, onCancel, lang, d }: Props
             {(control) => <input type="text" inputMode="numeric" autoComplete="username" {...control} />}
           </FormField>
         ) : (
-          <EmployeeFields lang={lang} d={d} errors={errors} employee={employee} />
+          <EmployeeFields lang={lang} d={d} errors={errors} employee={employee} fixedCivilId={mode === "edit"} />
         )}
         {mode !== "edit" && <PasswordField d={d} isNew={mode === "signUp"} error={passwordError} />}
       </div>

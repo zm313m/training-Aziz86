@@ -9,6 +9,7 @@ import { focusFirstError } from "@/lib/focus-error";
 import type { Lang } from "@/lib/i18n";
 import { maxReason, parseNomination, type Employee, type FieldErrors } from "@/lib/nomination";
 import type { ProgramSummary } from "@/lib/programs";
+import { useSavedEmployee } from "@/lib/saved-employee";
 import { chooseProgram, useSelection } from "@/lib/use-selection";
 import { buttonClass } from "./ButtonLink";
 import { EmployeeFields } from "./EmployeeFields";
@@ -16,11 +17,13 @@ import { FieldError, FormField } from "./FormField";
 import { FormSection } from "./FormSection";
 import { ProgramPicker } from "./ProgramPicker";
 
-type Props = { programs: ProgramSummary[]; accountsReady: boolean; employee?: Employee; lang: Lang; d: Dictionary };
+type Props = { programs: ProgramSummary[]; /** From the signed-in account */ employee?: Employee; lang: Lang; d: Dictionary };
 
-export function NominationForm({ programs, accountsReady, employee, lang, d }: Props) {
+export function NominationForm({ programs, employee, lang, d }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
+  const saved = useSavedEmployee();
+  const known = employee ?? saved;
   const { chosen, ready } = useSelection(programs);
   // Keeps showing what was sent while the next page opens.
   const [sent, setSent] = useState<ProgramSummary>();
@@ -71,18 +74,24 @@ export function NominationForm({ programs, accountsReady, employee, lang, d }: P
       />
 
       <FormSection title={d.participant}>
-        {accountsReady && (
-          <p className="text-muted sm:col-span-2">
-            {employee ? (
-              d.filledFromAccount
-            ) : (
-              <Link href={`/${lang}#account`} className="font-semibold text-gold-dark underline underline-offset-4">
-                {d.fillFromAccount}
-              </Link>
-            )}
-          </p>
-        )}
-        <EmployeeFields lang={lang} d={d} errors={errors} employee={employee} />
+        <p className="text-muted sm:col-span-2">
+          {known ? (
+            d.filledIn
+          ) : (
+            <Link href={`/${lang}#account`} className="font-semibold text-gold-dark underline underline-offset-4">
+              {d.registerFirst}
+            </Link>
+          )}
+        </p>
+        {/* Made anew once the browser has read the saved details, so the fields start with them. */}
+        <EmployeeFields
+          key={known ? "known" : "empty"}
+          lang={lang}
+          d={d}
+          errors={errors}
+          employee={known}
+          fixedCivilId={Boolean(employee)}
+        />
       </FormSection>
 
       <FormSection title={d.nomination}>
