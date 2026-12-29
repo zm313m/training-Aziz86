@@ -1,0 +1,28 @@
+import Link from "next/link";
+import type { Dictionary } from "@/lib/dictionary";
+import type { Lang } from "@/lib/i18n";
+import { categories } from "@/lib/programs";
+import { ArrowIcon } from "./ArrowIcon";
+
+/** The categories as large links. Each one opens its own programs. */
+export function CategoryGrid({ lang, d }: { lang: Lang; d: Dictionary }) {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {categories.map((c) => (
+        <li key={c.id}>
+          <Link
+            href={`/${lang}/${c.id}`}
+            className="flex h-full items-center justify-between gap-4 rounded-lg border border-line border-s-8 bg-white p-5 shadow-sm transition-colors hover:bg-mist"
+            style={{ borderInlineStartColor: c.color }}
+          >
+            <span>
+              <span className="block text-xl leading-snug font-bold">{c.title[lang]}</span>
+              <span className="mt-1 block text-sm text-muted">{d.forWhom}: {c.audience[lang]}</span>
+            </span>
+            <span style={{ color: c.color }}><ArrowIcon /></span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

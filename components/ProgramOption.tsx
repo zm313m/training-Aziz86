@@ -1,20 +1,16 @@
-import Link from "next/link";
-import type { Dictionary } from "@/lib/dictionary";
 import { formatDate, formatDays, type Lang } from "@/lib/i18n";
-import { programKey, type FoundProgram } from "@/lib/programs";
+import type { FoundProgram } from "@/lib/programs";
 
 type Props = {
   found: FoundProgram;
   chosen: boolean;
   onChoose: () => void;
-  showDetails: boolean;
   lang: Lang;
-  d: Dictionary;
 };
 
 /** A program as a card that is chosen by pressing it. */
-export function ProgramOption({ found, chosen, onChoose, showDetails, lang, d }: Props) {
-  const { category, program } = found;
+export function ProgramOption({ found, chosen, onChoose, lang }: Props) {
+  const { program } = found;
 
   return (
     <div
@@ -40,15 +36,6 @@ export function ProgramOption({ found, chosen, onChoose, showDetails, lang, d }:
           </span>
         </span>
       </label>
-      {showDetails && (
-        <Link
-          href={`/${lang}/${programKey({ category, program })}`}
-          aria-label={`${d.details}: ${program.title[lang]}`}
-          className="mx-4 inline-flex min-h-11 items-center border-t border-line text-sm font-semibold text-gold-dark underline-offset-4 hover:underline sm:mx-5"
-        >
-          {d.details}
-        </Link>
-      )}
     </div>
   );
 }

@@ -5,14 +5,16 @@ import { programKey } from "@/lib/programs";
 import { chooseProgram, useSelection } from "@/lib/use-selection";
 import { buttonClass } from "./ButtonLink";
 
-/** Chooses the program whose page is open, or takes it back. */
-export function ChooseButton({ program, d }: { program: string; d: Dictionary }) {
+/** Chooses a program, or takes the choice back. */
+export function ChooseButton({ program, title, d }: { program: string; title: string; d: Dictionary }) {
   const { chosen } = useSelection();
   const isChosen = chosen && programKey(chosen) === program;
+  const label = isChosen ? d.unchoose : d.chooseProgram;
 
   return (
     <button
       type="button"
+      aria-label={`${label}: ${title}`}
       onClick={() => chooseProgram(isChosen ? "" : program)}
       className={
         isChosen
@@ -20,7 +22,7 @@ export function ChooseButton({ program, d }: { program: string; d: Dictionary })
           : `${buttonClass} w-full`
       }
     >
-      {isChosen ? d.unchoose : d.chooseProgram}
+      {label}
     </button>
   );
 }

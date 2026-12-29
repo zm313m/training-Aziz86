@@ -36,7 +36,7 @@ export function ProgramPicker({ chosen, ready, lang, d, error }: Props) {
       <FieldError name="programs" error={error} />
       {open && (
         <div className="mt-4 rounded-lg border border-line p-4">
-          <ProgramChooser lang={lang} d={d} showDetails={false} onChosen={() => setEditing(false)} />
+          <ProgramChooser lang={lang} d={d} onChosen={() => setEditing(false)} />
         </div>
       )}
     </section>

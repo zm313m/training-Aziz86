@@ -7,10 +7,10 @@ import { categories, programKey } from "@/lib/programs";
 import { chooseProgram, useSelection } from "@/lib/use-selection";
 import { CheckIcon, ProgramOption } from "./ProgramOption";
 
-type Props = { lang: Lang; d: Dictionary; showDetails?: boolean; onChosen?: () => void };
+type Props = { lang: Lang; d: Dictionary; onChosen?: () => void };
 
 /** Category buttons with the programs of the open category underneath, ready to choose. */
-export function ProgramChooser({ lang, d, showDetails = true, onChosen }: Props) {
+export function ProgramChooser({ lang, d, onChosen }: Props) {
   const [openId, setOpenId] = useState(categories[0].id);
   const { chosen } = useSelection();
   const category = categories.find((c) => c.id === openId) ?? categories[0];
@@ -51,9 +51,7 @@ export function ProgramChooser({ lang, d, showDetails = true, onChosen }: Props)
                 chooseProgram(programKey({ category, program }));
                 onChosen?.();
               }}
-              showDetails={showDetails}
               lang={lang}
-              d={d}
             />
           </li>
         ))}
