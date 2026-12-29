@@ -8,11 +8,14 @@ import { ProgramDetails } from "@/components/ProgramDetails";
 import { SelectionBar } from "@/components/SelectionBar";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
-import { categories, getCategory, type Category } from "@/lib/programs";
+import { categories, getCategory, type Category } from "@/lib/categories";
+import { getPrograms } from "@/lib/program-store";
+import { summarise } from "@/lib/programs";
 
 type Props = { params: Promise<{ lang: string; category: string }> };
 
-export const generateStaticParams = () => categories.map((c) => ({ category: c.id }));
+// Read on each visit, so a change in the database shows at once.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, category } = await params;
@@ -24,6 +27,8 @@ export default async function CategoryPage({ params }: Props) {
   const category = getCategory(id);
   if (!isLang(lang) || !category) notFound();
   const d = dictionaries[lang];
+  const programs = await getPrograms();
+  const listed = programs.filter((p) => p.category === category.id);
   const place = categories.indexOf(category);
   const link = (c?: Category) => c && { title: c.title[lang], href: `/${lang}/${c.id}` };
 
@@ -40,9 +45,10 @@ export default async function CategoryPage({ params }: Props) {
       <CategoryTabs current={category.id} lang={lang} label={d.categories} />
       <h2 className="mb-4 mt-10 text-2xl font-bold">{d.programs}</h2>
       <div className="space-y-6">
-        {category.programs.map((program) => (
-          <ProgramDetails key={program.id} found={{ category, program }} lang={lang} d={d} />
+        {listed.map((program) => (
+          <ProgramDetails key={program.id} program={program} lang={lang} d={d} />
         ))}
+        {listed.length === 0 && <p className="text-lg text-muted">{d.noPrograms}</p>}
       </div>
       <PageNav
         label={d.categories}
@@ -51,7 +57,7 @@ export default async function CategoryPage({ params }: Props) {
         previous={link(categories[place - 1])}
         next={link(categories[place + 1])}
       />
-      <SelectionBar lang={lang} d={d} />
+      <SelectionBar programs={programs.map(summarise)} lang={lang} d={d} />
     </Container>
   );
 }

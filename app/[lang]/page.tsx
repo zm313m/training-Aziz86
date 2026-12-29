@@ -5,6 +5,7 @@ import { Container } from "@/components/Container";
 import { HomeHero } from "@/components/HomeHero";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
+import { accountsReady } from "@/lib/account-store";
 import { getEmployee } from "@/lib/session";
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
@@ -16,8 +17,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     <>
       <HomeHero d={d} />
       <Container className="py-8 sm:py-10">
-        <AccountBox employee={await getEmployee()} lang={lang} d={d} />
-        <section aria-labelledby="choose-title" className="mt-10 sm:mt-12">
+        {accountsReady && (
+          <div className="mb-10 sm:mb-12">
+            <AccountBox employee={await getEmployee()} lang={lang} d={d} />
+          </div>
+        )}
+        <section id="categories" aria-labelledby="choose-title">
           <h2 id="choose-title" className="text-2xl font-bold sm:text-3xl">{d.chooseTitle}</h2>
           <p className="mt-1 mb-6 text-lg text-muted">{d.chooseText}</p>
           <CategoryGrid lang={lang} d={d} />

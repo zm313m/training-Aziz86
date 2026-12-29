@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
-import { findProgram } from "./programs";
+import { useSyncExternalStore } from "react";
+import type { ProgramSummary } from "./programs";
 
-// The chosen program lives in this browser tab, so it follows the visitor
-// from the home page to the nomination form, in either language.
+// The chosen program's id lives in this browser tab, so it follows the visitor
+// from the category pages to the nomination form, in either language.
 const storageKey = "selected-program";
 const listeners = new Set<() => void>();
 let fallback = "";
@@ -17,11 +17,11 @@ function read() {
   }
 }
 
-/** Chooses a program in place of any earlier one. An empty text chooses nothing. */
-export function chooseProgram(key: string) {
-  fallback = key;
+/** Chooses a program in place of any earlier one. Without an id, nothing is chosen. */
+export function chooseProgram(id?: number) {
+  fallback = id === undefined ? "" : String(id);
   try {
-    sessionStorage.setItem(storageKey, key);
+    sessionStorage.setItem(storageKey, fallback);
   } catch {
     // Storage is blocked: the choice still lasts until the page is reloaded.
   }
@@ -33,9 +33,11 @@ function subscribe(tell: () => void) {
   return () => void listeners.delete(tell);
 }
 
-/** The chosen program. `ready` is false until the browser has read it. */
-export function useSelection() {
-  const key = useSyncExternalStore<string | null>(subscribe, read, () => null);
-  const chosen = useMemo(() => (key ? findProgram(key) : undefined), [key]);
-  return { chosen, ready: key !== null };
+/** The chosen program's id as text. It is null until the browser has read it. */
+export const useChosenId = () => useSyncExternalStore<string | null>(subscribe, read, () => null);
+
+/** The chosen program, if it is still among the ones on offer. */
+export function useSelection(programs: ProgramSummary[]) {
+  const id = useChosenId();
+  return { chosen: programs.find((p) => String(p.id) === id), ready: id !== null };
 }

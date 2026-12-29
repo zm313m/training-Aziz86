@@ -7,8 +7,8 @@ import { submitNomination } from "@/lib/actions";
 import type { Dictionary } from "@/lib/dictionary";
 import { focusFirstError } from "@/lib/focus-error";
 import type { Lang } from "@/lib/i18n";
-import { parseNomination, type Employee, type FieldErrors } from "@/lib/nomination";
-import type { FoundProgram } from "@/lib/programs";
+import { maxReason, parseNomination, type Employee, type FieldErrors } from "@/lib/nomination";
+import type { ProgramSummary } from "@/lib/programs";
 import { chooseProgram, useSelection } from "@/lib/use-selection";
 import { buttonClass } from "./ButtonLink";
 import { EmployeeFields } from "./EmployeeFields";
@@ -16,14 +16,14 @@ import { FieldError, FormField } from "./FormField";
 import { FormSection } from "./FormSection";
 import { ProgramPicker } from "./ProgramPicker";
 
-type Props = { employee?: Employee; lang: Lang; d: Dictionary };
+type Props = { programs: ProgramSummary[]; accountsReady: boolean; employee?: Employee; lang: Lang; d: Dictionary };
 
-export function NominationForm({ employee, lang, d }: Props) {
+export function NominationForm({ programs, accountsReady, employee, lang, d }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
-  const { chosen, ready } = useSelection();
+  const { chosen, ready } = useSelection(programs);
   // Keeps showing what was sent while the next page opens.
-  const [sent, setSent] = useState<FoundProgram>();
+  const [sent, setSent] = useState<ProgramSummary>();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
@@ -49,7 +49,7 @@ export function NominationForm({ employee, lang, d }: Props) {
         const result = await submitNomination(form);
         if (result.status === "ok") {
           setSent(chosen);
-          chooseProgram("");
+          chooseProgram();
           router.push(`/${lang}/nomination/${result.token}`);
         } else if (result.status === "invalid") showErrors(result.errors);
         else setMessage(d.saveFailed);
@@ -62,6 +62,7 @@ export function NominationForm({ employee, lang, d }: Props) {
   return (
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="space-y-10">
       <ProgramPicker
+        programs={programs}
         chosen={sent ?? chosen}
         ready={ready}
         lang={lang}
@@ -70,22 +71,24 @@ export function NominationForm({ employee, lang, d }: Props) {
       />
 
       <FormSection title={d.participant}>
-        <p className="text-muted sm:col-span-2">
-          {employee ? (
-            d.filledFromAccount
-          ) : (
-            <Link href={`/${lang}#account`} className="font-semibold text-gold-dark underline underline-offset-4">
-              {d.fillFromAccount}
-            </Link>
-          )}
-        </p>
+        {accountsReady && (
+          <p className="text-muted sm:col-span-2">
+            {employee ? (
+              d.filledFromAccount
+            ) : (
+              <Link href={`/${lang}#account`} className="font-semibold text-gold-dark underline underline-offset-4">
+                {d.fillFromAccount}
+              </Link>
+            )}
+          </p>
+        )}
         <EmployeeFields lang={lang} d={d} errors={errors} employee={employee} />
       </FormSection>
 
       <FormSection title={d.nomination}>
         <p className="text-muted sm:col-span-2">{d.approvalNote}</p>
         <FormField name="reason" label={d.reason} hint={d.optional} error={errors.reason && d.errors[errors.reason]} wide>
-          {(control) => <textarea {...control} rows={4} maxLength={600} />}
+          {(control) => <textarea {...control} rows={4} maxLength={maxReason} />}
         </FormField>
       </FormSection>
 

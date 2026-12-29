@@ -7,6 +7,9 @@ import { NominationForm } from "@/components/NominationForm";
 import { PageHeading } from "@/components/PageHeading";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
+import { accountsReady } from "@/lib/account-store";
+import { getPrograms } from "@/lib/program-store";
+import { summarise } from "@/lib/programs";
 import { getEmployee } from "@/lib/session";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -38,7 +41,13 @@ export default async function RegisterPage({ params }: Props) {
         <Suspense fallback={<div aria-hidden="true" className="mb-8 h-[78px]" />}>
           <NominationDate lang={lang} d={d} />
         </Suspense>
-        <NominationForm employee={await getEmployee()} lang={lang} d={d} />
+        <NominationForm
+          programs={(await getPrograms()).map(summarise)}
+          accountsReady={accountsReady}
+          employee={await getEmployee()}
+          lang={lang}
+          d={d}
+        />
       </div>
     </Container>
   );

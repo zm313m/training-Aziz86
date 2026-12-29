@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { type Lang } from "@/lib/i18n";
-import { categories } from "@/lib/programs";
+import { categories } from "@/lib/categories";
 
 /** Lets the visitor move between categories without going home. */
 export function CategoryTabs({ current, lang, label }: { current: string; lang: Lang; label: string }) {

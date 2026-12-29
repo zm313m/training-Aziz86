@@ -1,17 +1,15 @@
 import { formatDate, formatDays, type Lang } from "@/lib/i18n";
-import type { FoundProgram } from "@/lib/programs";
+import type { ProgramSummary } from "@/lib/programs";
 
 type Props = {
-  found: FoundProgram;
+  program: ProgramSummary;
   chosen: boolean;
   onChoose: () => void;
   lang: Lang;
 };
 
 /** A program as a card that is chosen by pressing it. */
-export function ProgramOption({ found, chosen, onChoose, lang }: Props) {
-  const { program } = found;
-
+export function ProgramOption({ program, chosen, onChoose, lang }: Props) {
   return (
     <div
       className={`flex h-full flex-col rounded-lg border-2 transition-colors ${

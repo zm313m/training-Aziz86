@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
-import { categories } from "@/lib/programs";
+import { categories } from "@/lib/categories";
 import { ArrowIcon } from "./ArrowIcon";
 
 /** The categories as large links. Each one opens its own programs. */

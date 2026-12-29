@@ -3,15 +3,15 @@
 import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
-import { programKey, type FoundProgram } from "@/lib/programs";
+import type { ProgramSummary } from "@/lib/programs";
 import { FieldError } from "./FormField";
 import { ProgramCard } from "./ProgramCard";
 import { ProgramChooser } from "./ProgramChooser";
 
-type Props = { chosen?: FoundProgram; ready: boolean; lang: Lang; d: Dictionary; error?: string };
+type Props = { programs: ProgramSummary[]; chosen?: ProgramSummary; ready: boolean; lang: Lang; d: Dictionary; error?: string };
 
 /** The chosen program inside the form. It can be changed here without losing what was typed. */
-export function ProgramPicker({ chosen, ready, lang, d, error }: Props) {
+export function ProgramPicker({ programs, chosen, ready, lang, d, error }: Props) {
   const [editing, setEditing] = useState(false);
   const open = editing || (ready && !chosen);
 
@@ -20,8 +20,8 @@ export function ProgramPicker({ chosen, ready, lang, d, error }: Props) {
       <h2 id="programs-title" className="mb-4 text-xl font-bold">{d.requestedProgram}</h2>
       {chosen && (
         <>
-          <input type="hidden" name="program" value={programKey(chosen)} />
-          <ProgramCard found={chosen} lang={lang}>
+          <input type="hidden" name="program" value={chosen.id} />
+          <ProgramCard program={chosen} lang={lang}>
             <button
               type="button"
               aria-expanded={open}
@@ -36,7 +36,7 @@ export function ProgramPicker({ chosen, ready, lang, d, error }: Props) {
       <FieldError name="programs" error={error} />
       {open && (
         <div className="mt-4 rounded-lg border border-line p-4">
-          <ProgramChooser lang={lang} d={d} onChosen={() => setEditing(false)} />
+          <ProgramChooser programs={programs} lang={lang} d={d} onChosen={() => setEditing(false)} />
         </div>
       )}
     </section>

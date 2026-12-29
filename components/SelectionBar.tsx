@@ -2,13 +2,15 @@
 
 import type { Dictionary } from "@/lib/dictionary";
 import { formatDate, type Lang } from "@/lib/i18n";
+import { categoryOf, type ProgramSummary } from "@/lib/programs";
 import { useSelection } from "@/lib/use-selection";
 import { ButtonLink } from "./ButtonLink";
 
 /** Stays at the bottom of the screen: the chosen program and the way to the form. */
-export function SelectionBar({ lang, d }: { lang: Lang; d: Dictionary }) {
-  const { chosen } = useSelection();
+export function SelectionBar({ programs, lang, d }: { programs: ProgramSummary[]; lang: Lang; d: Dictionary }) {
+  const { chosen } = useSelection(programs);
   if (!chosen) return null;
+  const category = categoryOf(chosen);
 
   return (
     <section
@@ -19,12 +21,12 @@ export function SelectionBar({ lang, d }: { lang: Lang; d: Dictionary }) {
         <div
           aria-live="polite"
           className="min-w-0 border-s-4 ps-3 leading-snug"
-          style={{ borderColor: chosen.category.color }}
+          style={{ borderColor: category.color }}
         >
           <p className="text-sm text-muted">{d.yourChoice}</p>
-          <p className="font-bold">{chosen.program.title[lang]}</p>
+          <p className="font-bold">{chosen.title[lang]}</p>
           <p className="hidden text-sm text-muted sm:block">
-            {chosen.category.title[lang]} | {formatDate(chosen.program.start, lang)}
+            {category.title[lang]} | {formatDate(chosen.start, lang)}
           </p>
         </div>
         <ButtonLink href={`/${lang}/register`}>{d.continueToForm}</ButtonLink>

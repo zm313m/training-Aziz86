@@ -1,6 +1,5 @@
 import type { Dictionary } from "./dictionary";
 import { kuwaitDay } from "./i18n";
-import { findProgram } from "./programs";
 
 // Shared by the form (instant feedback) and the server (the check that counts).
 
@@ -17,6 +16,9 @@ export const requiredFields = [
 ] as const;
 
 export const educationLevels = ["secondary", "diploma", "bachelor", "postgraduate"] as const;
+
+/** Longest reason, for a nomination or a rejection */
+export const maxReason = 600;
 
 export type FieldName = (typeof requiredFields)[number] | "reason" | "consent" | "programs" | "password";
 export type ErrorCode = keyof Dictionary["errors"];
@@ -76,10 +78,11 @@ export function parsePassword(form: FormData): { value: string; error?: ErrorCod
 export function parseNomination(form: FormData): { values: Nomination; program: string; errors: FieldErrors } {
   const { values, errors } = parseEmployee(form);
   const reason = read(form, "reason");
-  if (reason.length > 600) errors.reason = "tooLong";
+  if (reason.length > maxReason) errors.reason = "tooLong";
 
   const program = read(form, "program");
-  if (!findProgram(program)) errors.programs = "programs";
+  // Only the shape is checked here. The database knows which programs exist.
+  if (!/^\d{1,9}$/.test(program)) errors.programs = "programs";
   if (form.get("consent") !== "on") errors.consent = "consent";
 
   return { values: { ...values, reason }, program, errors };

@@ -2,78 +2,96 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { approvePrograms } from "@/lib/actions";
+import { decide } from "@/lib/actions";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
-import { findPrograms, programKey } from "@/lib/programs";
+import { maxReason } from "@/lib/nomination";
+import type { ProgramSummary } from "@/lib/programs";
 import { buttonClass } from "./ButtonLink";
+import { FormField } from "./FormField";
 import { ProgramCard } from "./ProgramCard";
 
-type Props = { managerToken: string; programs: string[]; lang: Lang; d: Dictionary };
+type Props = { managerToken: string; program: ProgramSummary; lang: Lang; d: Dictionary };
 
-/** The manager approves the program. Older requests hold several, and there each one is ticked. */
-export function ApprovalForm({ managerToken, programs, lang, d }: Props) {
-  const several = programs.length > 1;
+const rejectClass =
+  "min-h-12 rounded-md border-2 border-danger bg-white px-6 font-semibold text-danger transition-colors hover:bg-mist disabled:opacity-60";
+
+/** The manager approves the request, or rejects it with a reason. */
+export function ApprovalForm({ managerToken, program, lang, d }: Props) {
   const router = useRouter();
-  const [approved, setApproved] = useState<string[]>(several ? [] : programs);
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
 
-  function toggle(key: string) {
-    setMessage("");
-    setApproved((now) => (now.includes(key) ? now.filter((k) => k !== key) : [...now, key]));
-  }
-
-  function onSubmit(event: React.FormEvent) {
-    event.preventDefault();
+  function send(decision: "approved" | "rejected") {
     if (pending) return;
-    if (approved.length === 0) return setMessage(d.approveAtLeastOne);
+    if (decision === "rejected" && !reason.trim()) {
+      setError(d.errors.required);
+      document.getElementById("rejection")?.focus();
+      return;
+    }
+    setError("");
+    setMessage("");
     startTransition(async () => {
-      try {
-        if ((await approvePrograms(managerToken, approved)) === "ok") router.refresh();
-        else setMessage(d.approvalFailed);
-      } catch {
-        setMessage(d.approvalFailed);
-      }
+      const result = await decide(managerToken, decision, reason).catch(() => "failed");
+      if (result === "ok") router.refresh();
+      else setMessage(d.approvalFailed);
     });
   }
 
   return (
-    <form method="post" onSubmit={onSubmit}>
-      <fieldset>
-        <legend className="text-xl font-bold">{several ? d.choosePrograms : d.requestedProgram}</legend>
-        <p className="mb-4 text-muted">{several ? d.chooseProgramsNote : d.approvalFinal}</p>
-        <div className="space-y-3">
-          {findPrograms(programs).map((found, i) => {
-            const key = programKey(found);
-            if (!several) return <ProgramCard key={key} found={found} lang={lang} />;
-            return (
-              <label key={key} className="block cursor-pointer rounded-lg has-checked:ring-2 has-checked:ring-gold-dark">
-                <ProgramCard found={found} number={i + 1} lang={lang}>
-                  <span className="flex shrink-0 items-center gap-2 font-semibold">
-                    <input
-                      type="checkbox"
-                      checked={approved.includes(key)}
-                      onChange={() => toggle(key)}
-                      className="size-6 accent-gold-dark"
-                    />
-                    {d.approve}
-                  </span>
-                </ProgramCard>
-              </label>
-            );
-          })}
+    <section>
+      <h2 className="text-xl font-bold">{d.requestedProgram}</h2>
+      <p className="mb-4 text-muted">{d.approvalFinal}</p>
+      <ProgramCard program={program} lang={lang} />
+      {rejecting && (
+        <div className="mt-5">
+          <FormField name="rejection" label={d.rejectionReason} error={error}>
+            {(control) => (
+              <textarea
+                {...control}
+                rows={3}
+                maxLength={maxReason}
+                autoFocus
+                value={reason}
+                onChange={(event) => {
+                  setReason(event.target.value);
+                  setError("");
+                }}
+              />
+            )}
+          </FormField>
         </div>
-      </fieldset>
-      {several && (
-        <p aria-live="polite" className="mt-4 font-semibold text-gold-dark">
-          {d.approvedCount.replace("{n}", String(approved.length)).replace("{max}", String(programs.length))}
-        </p>
       )}
       <p role="alert" className="mt-2 font-semibold text-danger empty:hidden">{message}</p>
-      <button type="submit" disabled={pending} className={`${buttonClass} mt-4 w-full sm:w-auto`}>
-        {pending ? d.sending : several ? d.confirmApproval : d.approveProgram}
-      </button>
-    </form>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+        {rejecting ? (
+          <>
+            <button type="button" disabled={pending} onClick={() => send("rejected")} className={rejectClass}>
+              {pending ? d.sending : d.confirmRejection}
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => setRejecting(false)}
+              className="min-h-12 rounded-md px-6 font-semibold text-gold-dark underline-offset-4 hover:underline"
+            >
+              {d.cancel}
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" disabled={pending} onClick={() => send("approved")} className={buttonClass}>
+              {pending ? d.sending : d.approveProgram}
+            </button>
+            <button type="button" disabled={pending} onClick={() => setRejecting(true)} className={rejectClass}>
+              {d.rejectRequest}
+            </button>
+          </>
+        )}
+      </div>
+    </section>
   );
 }

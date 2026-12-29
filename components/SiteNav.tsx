@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
-import { categories, getCategory } from "@/lib/programs";
+import { categories, getCategory } from "@/lib/categories";
 
 /** Which main page an address belongs to. */
 function placeOf(pathname: string) {

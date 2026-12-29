@@ -1,5 +1,5 @@
-import { detectType, maxSignedBytes, signedTypes, type UploadError } from "@/lib/signed-file";
-import { findByToken, readSignedCopy, saveSignedCopy } from "@/lib/storage";
+import { findByToken, readSignedFile, saveSignedFile } from "@/lib/request-store";
+import { detectType, maxSignedBytes, type UploadError } from "@/lib/signed-file";
 
 type Context = { params: Promise<{ token: string }> };
 
@@ -13,9 +13,10 @@ export async function POST(request: Request, { params }: Context) {
   if (length > maxSignedBytes + 10_000) return refuse("size", 413);
 
   try {
-    const found = await findByToken((await params).token);
+    const { token } = await params;
+    const found = await findByToken(token);
     if (!found) return refuse("failed", 404);
-    if (!found.canSign) return refuse("failed", 409);
+    if (found.decision !== "approved") return refuse("failed", 409);
 
     const file = (await request.formData()).get("file");
     if (!(file instanceof File) || file.size === 0) return refuse("missing", 400);
@@ -25,7 +26,7 @@ export async function POST(request: Request, { params }: Context) {
     const type = detectType(bytes);
     if (!type) return refuse("type", 415);
 
-    await saveSignedCopy(found.nomination.reference, type, bytes);
+    await saveSignedFile(token, type, bytes);
     return Response.json({ ok: true });
   } catch (error) {
     console.error("Could not save signed form", error);
@@ -35,13 +36,14 @@ export async function POST(request: Request, { params }: Context) {
 
 /** Shows the signed form to whoever holds the private address. */
 export async function GET(_request: Request, { params }: Context) {
-  const found = await findByToken((await params).token);
-  if (!found?.signed) return new Response(null, { status: 404 });
+  const { token } = await params;
+  const signed = await readSignedFile(token);
+  if (!signed) return new Response(null, { status: 404 });
 
-  return new Response(new Uint8Array(await readSignedCopy(found.signed)), {
+  return new Response(new Uint8Array(signed.file), {
     headers: {
-      "Content-Type": signedTypes[found.signed.type],
-      "Content-Disposition": `inline; filename="${found.signed.reference}.${found.signed.type}"`,
+      "Content-Type": signed.type,
+      "Content-Disposition": `inline; filename="${signed.reference}.${signed.type.split("/")[1]}"`,
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, no-store",
     },

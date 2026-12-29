@@ -1,9 +1,9 @@
 "use server";
 
+import { addAccount, findLogin, recordLogin, updateAccount } from "./account-store";
 import { cleanCivilId, parseEmployee, parsePassword, type ErrorCode, type FieldErrors } from "./nomination";
 import { checkPassword, hashPassword } from "./password";
 import { endSession, getEmployee, startSession } from "./session";
-import { store } from "./storage";
 
 export type AccountResult =
   | { status: "ok" }
@@ -27,7 +27,7 @@ export const signUp = async (form: FormData) =>
     if (password.error) errors.password = password.error;
     if (Object.keys(errors).length > 0) return { status: "invalid", errors };
 
-    if (!(await store.addAccount(values, await hashPassword(password.value)))) {
+    if (!(await addAccount(values, await hashPassword(password.value)))) {
       return { status: "refused", reason: "accountExists" };
     }
     await startSession(values.civilId);
@@ -38,15 +38,15 @@ export const signIn = async (form: FormData) =>
   attempt(async () => {
     const civilId = cleanCivilId(String(form.get("civilId") ?? ""));
     const password = String(form.get("password") ?? "").slice(0, 200);
-    const login = await store.findLogin(civilId);
+    const login = await findLogin(civilId);
     if (login?.lockedUntil && login.lockedUntil > new Date().toISOString()) {
       return { status: "refused", reason: "locked" };
     }
     if (!(await checkPassword(password, login?.passwordHash))) {
-      if (login) await store.recordLogin(civilId, false);
+      if (login) await recordLogin(civilId, false);
       return { status: "refused", reason: "wrongLogin" };
     }
-    await store.recordLogin(civilId, true);
+    await recordLogin(civilId, true);
     await startSession(civilId);
     return { status: "ok" };
   });
@@ -65,6 +65,6 @@ export const updateEmployee = async (form: FormData) =>
     form.set("civilId", employee.civilId);
     const { values, errors } = parseEmployee(form);
     if (Object.keys(errors).length > 0) return { status: "invalid", errors };
-    await store.updateAccount(values);
+    await updateAccount(values);
     return { status: "ok" };
   });

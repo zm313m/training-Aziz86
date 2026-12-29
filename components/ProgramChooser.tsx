@@ -3,16 +3,17 @@
 import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
-import { categories, programKey } from "@/lib/programs";
+import { categories } from "@/lib/categories";
+import type { ProgramSummary } from "@/lib/programs";
 import { chooseProgram, useSelection } from "@/lib/use-selection";
 import { CheckIcon, ProgramOption } from "./ProgramOption";
 
-type Props = { lang: Lang; d: Dictionary; onChosen?: () => void };
+type Props = { programs: ProgramSummary[]; lang: Lang; d: Dictionary; onChosen?: () => void };
 
 /** Category buttons with the programs of the open category underneath, ready to choose. */
-export function ProgramChooser({ lang, d, onChosen }: Props) {
+export function ProgramChooser({ programs, lang, d, onChosen }: Props) {
   const [openId, setOpenId] = useState(categories[0].id);
-  const { chosen } = useSelection();
+  const { chosen } = useSelection(programs);
   const category = categories.find((c) => c.id === openId) ?? categories[0];
 
   return (
@@ -30,7 +31,7 @@ export function ProgramChooser({ lang, d, onChosen }: Props) {
               style={{ borderColor: c.color, backgroundColor: open ? c.color : "white", color: open ? "white" : c.color }}
             >
               {c.title[lang]}
-              {chosen?.category.id === c.id && <CheckIcon className="size-4 shrink-0" />}
+              {chosen?.category === c.id && <CheckIcon className="size-4 shrink-0" />}
             </button>
           );
         })}
@@ -42,13 +43,13 @@ export function ProgramChooser({ lang, d, onChosen }: Props) {
       </div>
 
       <ul className="mt-4 grid gap-3 sm:gap-4 md:grid-cols-2">
-        {category.programs.map((program) => (
+        {programs.filter((p) => p.category === category.id).map((program) => (
           <li key={program.id}>
             <ProgramOption
-              found={{ category, program }}
-              chosen={chosen?.program === program}
+              program={program}
+              chosen={chosen === program}
               onChoose={() => {
-                chooseProgram(programKey({ category, program }));
+                chooseProgram(program.id);
                 onChosen?.();
               }}
               lang={lang}
