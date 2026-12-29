@@ -41,5 +41,3 @@ export const formatDays = (n: number, lang: Lang) =>
   plural(n, lang, { two: "يومان", few: "أيام", many: "يومًا" }, "day");
 export const formatHours = (n: number, lang: Lang) =>
   plural(n, lang, { two: "ساعتان", few: "ساعات", many: "ساعة" }, "hour");
-export const formatPrograms = (n: number, lang: Lang) =>
-  plural(n, lang, { two: "برنامجان", few: "برامج", many: "برنامجًا" }, "program");

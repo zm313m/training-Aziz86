@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ButtonLink } from "@/components/ButtonLink";
+import { ChooseButton } from "@/components/ChooseButton";
 import { Container } from "@/components/Container";
 import { ObjectiveList } from "@/components/ObjectiveList";
 import { PageHeading } from "@/components/PageHeading";
 import { ProgramFacts } from "@/components/ProgramFacts";
+import { SelectionBar } from "@/components/SelectionBar";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
-import { categories, getProgram } from "@/lib/programs";
+import { categories, getProgram, programKey } from "@/lib/programs";
 
 type Props = { params: Promise<{ lang: string; category: string; program: string }> };
 
@@ -54,9 +55,10 @@ export default async function ProgramPage({ params }: Props) {
           style={{ borderColor: category.color }}
         >
           <ProgramFacts program={program} lang={lang} d={d} />
-          <ButtonLink href={`/${lang}/${category.id}/${program.id}/register`}>{d.register}</ButtonLink>
+          <ChooseButton programKey={programKey(found)} d={d} />
         </aside>
       </div>
+      <SelectionBar lang={lang} d={d} />
     </Container>
   );
 }

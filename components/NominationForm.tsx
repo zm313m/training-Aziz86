@@ -6,19 +6,22 @@ import { submitNomination } from "@/lib/actions";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
 import { educationLevels, parseNomination, type FieldErrors, type FieldName } from "@/lib/nomination";
+import { clearSelection, useSelection } from "@/lib/use-selection";
 import { buttonClass } from "./ButtonLink";
 import { FieldError, FormField } from "./FormField";
 import { HireDateField } from "./HireDateField";
 import { FormSection } from "./FormSection";
 import { ProgramPicker } from "./ProgramPicker";
 
-type Props = { lang: Lang; firstProgram: string; d: Dictionary };
+type Props = { lang: Lang; d: Dictionary };
 type InputProps = Pick<React.ComponentProps<"input">, "type" | "inputMode" | "dir" | "autoComplete">;
 
-export function NominationForm({ lang, firstProgram, d }: Props) {
+export function NominationForm({ lang, d }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
-  const [programs, setPrograms] = useState([firstProgram]);
+  const { selected, ready } = useSelection();
+  // Keeps showing what was sent while the next page opens.
+  const [sent, setSent] = useState<string[] | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
@@ -45,8 +48,11 @@ export function NominationForm({ lang, firstProgram, d }: Props) {
     startTransition(async () => {
       try {
         const result = await submitNomination(form);
-        if (result.status === "ok") router.push(`/${lang}/nomination/${result.token}`);
-        else if (result.status === "invalid") showErrors(result.errors);
+        if (result.status === "ok") {
+          setSent(selected);
+          clearSelection();
+          router.push(`/${lang}/nomination/${result.token}`);
+        } else if (result.status === "invalid") showErrors(result.errors);
         else setMessage(d.saveFailed);
       } catch {
         setMessage(d.saveFailed);
@@ -67,7 +73,7 @@ export function NominationForm({ lang, firstProgram, d }: Props) {
 
   return (
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="space-y-10">
-      <ProgramPicker selected={programs} onChange={setPrograms} lang={lang} d={d} error={errorText("programs")} />
+      <ProgramPicker selected={sent ?? selected} ready={ready} lang={lang} d={d} error={errorText("programs")} />
 
       <FormSection title={d.participant}>
         <FormField name="fullName" label={d.fullName} error={errorText("fullName")} wide>

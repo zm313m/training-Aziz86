@@ -19,6 +19,10 @@
 }
 
 @layer base {
+  /* Keeps focused controls clear of the selection bar */
+  html {
+    scroll-padding-bottom: 9rem;
+  }
   body {
     @apply bg-white text-ink;
     line-height: 1.7;
