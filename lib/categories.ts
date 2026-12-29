@@ -15,28 +15,28 @@ const t = (ar: string, en: string): Text => ({ ar, en });
 export const categories: Category[] = [
   {
     id: "senior",
-    title: t("القيادات العليا", "Senior Leadership"),
+    title: t("الفئة العليا", "Senior Leadership"),
     audience: t("الوكلاء والوكلاء المساعدون ومن في حكمهم", "Undersecretaries, assistant undersecretaries and equivalents"),
     summary: t("برامج في رسم التوجهات وقيادة التغيير على مستوى الجهة.", "Setting direction and leading change across the whole organisation."),
     color: "#3f4447",
   },
   {
     id: "middle",
-    title: t("القيادات الوسطى", "Middle Management"),
+    title: t("الفئة الوسطى", "Middle Management"),
     audience: t("مديرو الإدارات ومن في حكمهم", "Department directors and equivalents"),
     summary: t("برامج تربط الخطة الاستراتيجية بعمل الإدارات اليومي.", "Connecting the strategic plan to the daily work of departments."),
     color: "#775a2c",
   },
   {
     id: "supervisory",
-    title: t("القيادات الإشرافية", "Supervisory Level"),
+    title: t("الفئة الإشرافية", "Supervisory Level"),
     audience: t("المراقبون ورؤساء الأقسام", "Controllers and section heads"),
     summary: t("برامج لمن يقود موظفين للمرة الأولى أو يشرف على قسم.", "For first-time managers and those who run a section."),
     color: "#5f676b",
   },
   {
     id: "operational",
-    title: t("الوظائف التنفيذية", "Operational Staff"),
+    title: t("الفئة التنفيذية", "Operational Staff"),
     audience: t("الموظفون في الوظائف التنفيذية والإدارية", "Staff in operational and administrative jobs"),
     summary: t("برامج ترفع جودة الإنجاز اليومي وخدمة المراجعين.", "Raising the quality of daily work and service to visitors."),
     color: "#8c6a35",
