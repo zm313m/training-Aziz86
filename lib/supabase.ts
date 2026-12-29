@@ -1,7 +1,9 @@
 // Server only. This key is made to be public: it can do only what the database allows it,
 // which is to read programs and to call the functions in supabase/migrations.
-const url = "https://hlvglnpqgrljqvaaltam.supabase.co/rest/v1";
-const publicKey = "sb_publishable_fHvjfMDLLeWpEctiALj0qA_uXjHMDaR";
+// Both can be set in .env.local. Without it, as on the published site, these values are used.
+const project = process.env.SUPABASE_URL?.trim() || "https://hlvglnpqgrljqvaaltam.supabase.co";
+const publicKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim() || "sb_publishable_fHvjfMDLLeWpEctiALj0qA_uXjHMDaR";
+const url = `${new URL(project).origin}/rest/v1`;
 
 async function ask<T>(path: string, body?: object): Promise<T> {
   const response = await fetch(`${url}/${path}`, {
