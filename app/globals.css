@@ -19,10 +19,9 @@
 }
 
 @layer base {
-  /* Keeps the target of a jump clear of the menu and the selection bar */
+  /* Keeps the target of a jump clear of the menu */
   html {
     scroll-padding-top: 5rem;
-    scroll-padding-bottom: 9rem;
   }
   body {
     @apply bg-white text-ink;

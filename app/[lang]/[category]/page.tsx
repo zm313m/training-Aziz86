@@ -5,12 +5,10 @@ import { Container } from "@/components/Container";
 import { PageHeading } from "@/components/PageHeading";
 import { PageNav } from "@/components/PageNav";
 import { ProgramDetails } from "@/components/ProgramDetails";
-import { SelectionBar } from "@/components/SelectionBar";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
 import { categories, getCategory, type Category } from "@/lib/categories";
 import { getPrograms } from "@/lib/program-store";
-import { summarise } from "@/lib/programs";
 
 type Props = { params: Promise<{ lang: string; category: string }> };
 
@@ -27,8 +25,7 @@ export default async function CategoryPage({ params }: Props) {
   const category = getCategory(id);
   if (!isLang(lang) || !category) notFound();
   const d = dictionaries[lang];
-  const programs = await getPrograms();
-  const listed = programs.filter((p) => p.category === category.id);
+  const listed = (await getPrograms()).filter((p) => p.category === category.id);
   const place = categories.indexOf(category);
   const link = (c?: Category) => c && { title: c.title[lang], href: `/${lang}/${c.id}` };
 
@@ -57,7 +54,6 @@ export default async function CategoryPage({ params }: Props) {
         previous={link(categories[place - 1])}
         next={link(categories[place + 1])}
       />
-      <SelectionBar programs={programs.map(summarise)} lang={lang} d={d} />
     </Container>
   );
 }

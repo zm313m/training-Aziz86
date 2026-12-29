@@ -1,26 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import type { Dictionary } from "@/lib/dictionary";
-import { chooseProgram, useChosenId } from "@/lib/use-selection";
+import type { Lang } from "@/lib/i18n";
+import { chooseProgram } from "@/lib/use-selection";
+import { ArrowIcon } from "./ArrowIcon";
 import { buttonClass } from "./ButtonLink";
 
-/** Chooses a program, or takes the choice back. */
-export function ChooseButton({ id, title, d }: { id: number; title: string; d: Dictionary }) {
-  const isChosen = useChosenId() === String(id);
-  const label = isChosen ? d.unchoose : d.chooseProgram;
-
+/** Chooses a program and opens the nomination form with it. */
+export function ChooseButton({ id, title, lang, d }: { id: number; title: string; lang: Lang; d: Dictionary }) {
   return (
-    <button
-      type="button"
-      aria-label={`${label}: ${title}`}
-      onClick={() => chooseProgram(isChosen ? undefined : id)}
-      className={
-        isChosen
-          ? "min-h-12 w-full rounded-md border-2 border-gold-dark bg-white px-6 py-2 font-semibold text-gold-dark"
-          : `${buttonClass} w-full`
-      }
+    <Link
+      href={`/${lang}/register`}
+      aria-label={`${d.chooseProgram}: ${title}`}
+      onClick={() => chooseProgram(id)}
+      className={`${buttonClass} w-full`}
     >
-      {label}
-    </button>
+      {d.chooseProgram}
+      <ArrowIcon />
+    </Link>
   );
 }

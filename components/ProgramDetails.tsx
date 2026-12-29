@@ -27,7 +27,7 @@ export function ProgramDetails({ program, lang, d }: { program: Program; lang: L
       </div>
       <div className="flex flex-col gap-6 self-start rounded-lg bg-mist p-5">
         <ProgramFacts program={program} lang={lang} d={d} />
-        <ChooseButton id={program.id} title={title} d={d} />
+        <ChooseButton id={program.id} title={title} lang={lang} d={d} />
       </div>
     </article>
   );
