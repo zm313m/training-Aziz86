@@ -12,21 +12,18 @@ type Props = {
   employee?: Partial<Employee>;
   /** The civil ID of an account cannot be changed. */
   fixedCivilId?: boolean;
-  /** Shows only these fields */
-  only?: readonly FieldName[];
 };
 type PlainField = "civilId" | "jobTitle" | "entity" | "department" | "mobile" | "email";
 type InputProps = Pick<React.ComponentProps<"input">, "type" | "inputMode" | "readOnly">;
 
 /** The employee's details, used by the account and by the nomination form. */
-export function EmployeeFields({ lang, d, errors, employee, fixedCivilId, only }: Props) {
-  const shows = (name: FieldName) => !only || only.includes(name);
+export function EmployeeFields({ lang, d, errors, employee, fixedCivilId }: Props) {
   const errorText = (name: FieldName) => {
     const code = errors[name];
     return code && d.errors[code];
   };
 
-  const input = (name: PlainField, hint?: string, props?: InputProps) => shows(name) && (
+  const input = (name: PlainField, hint?: string, props?: InputProps) => (
     <FormField name={name} label={d[name]} hint={hint} error={errorText(name)}>
       {({ className, ...control }) => (
         <input
@@ -43,13 +40,11 @@ export function EmployeeFields({ lang, d, errors, employee, fixedCivilId, only }
 
   return (
     <>
-      <FormField name="fullName" label={d.fullName} error={errorText("fullName")} wide={!only}>
+      <FormField name="fullName" label={d.fullName} error={errorText("fullName")} wide>
         {(control) => <input type="text" autoComplete="off" defaultValue={employee?.fullName} {...control} />}
       </FormField>
       {input("civilId", d.civilIdHint, { inputMode: "numeric", readOnly: fixedCivilId })}
-      {shows("hireDate") && (
-        <HireDateField lang={lang} d={d} error={errorText("hireDate")} defaultDay={employee?.hireDate} />
-      )}
+      <HireDateField lang={lang} d={d} error={errorText("hireDate")} defaultDay={employee?.hireDate} />
       {input("jobTitle")}
       <FormField name="education" label={d.education} error={errorText("education")}>
         {(control) => (

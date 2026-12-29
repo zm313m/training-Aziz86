@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { savedFields, type SavedEmployee } from "./nomination";
+import { requiredFields, type Employee } from "./nomination";
 
 // The employee's details stay in this browser, on this device. They are sent only with a nomination.
 const storageKey = "employee";
@@ -16,7 +16,7 @@ function read() {
 }
 
 /** Keeps the details, or removes them when there are none. False if the browser does not allow it. */
-export function saveEmployee(employee?: SavedEmployee) {
+export function saveEmployee(employee?: Employee) {
   try {
     if (employee) localStorage.setItem(storageKey, JSON.stringify(employee));
     else localStorage.removeItem(storageKey);
@@ -27,10 +27,12 @@ export function saveEmployee(employee?: SavedEmployee) {
   return true;
 }
 
-function parse(text: string): SavedEmployee | undefined {
+/** Keeps what is known. Details saved before all the fields were asked for are not complete. */
+function parse(text: string): Partial<Employee> | undefined {
   try {
     const found = JSON.parse(text);
-    return savedFields.every((name) => typeof found[name] === "string") ? found : undefined;
+    const known = requiredFields.filter((name) => typeof found[name] === "string" && found[name]);
+    return known.length ? Object.fromEntries(known.map((name) => [name, found[name]])) : undefined;
   } catch {
     return undefined;
   }

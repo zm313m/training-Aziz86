@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
+import { requiredFields } from "@/lib/nomination";
 import { saveEmployee, useSavedEmployee } from "@/lib/saved-employee";
 import { buttonClass } from "./ButtonLink";
 import { EmployeeForm } from "./EmployeeForm";
@@ -13,6 +14,7 @@ const secondClass =
 /** Employee registration at the start of the site. The details then fill the nomination form. */
 export function EmployeeBox({ lang, d }: { lang: Lang; d: Dictionary }) {
   const employee = useSavedEmployee();
+  const complete = requiredFields.every((name) => employee?.[name]);
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -27,7 +29,7 @@ export function EmployeeBox({ lang, d }: { lang: Lang; d: Dictionary }) {
           <h2 id="account-title" className="text-2xl font-bold wrap-anywhere">
             {employee ? <>{d.welcome} <bdi>{employee.fullName}</bdi></> : d.employeeTitle}
           </h2>
-          <p className="mt-1 text-muted">{employee ? d.accountReady : d.accountText}</p>
+          <p className="mt-1 text-muted">{!employee ? d.accountText : complete ? d.accountReady : d.accountIncomplete}</p>
         </div>
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
           <button

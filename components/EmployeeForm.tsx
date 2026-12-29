@@ -4,14 +4,14 @@ import { useRef, useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import { focusFirstError } from "@/lib/focus-error";
 import type { Lang } from "@/lib/i18n";
-import { parseSavedEmployee, savedFields, type FieldErrors, type SavedEmployee } from "@/lib/nomination";
+import { parseEmployee, type Employee, type FieldErrors } from "@/lib/nomination";
 import { saveEmployee } from "@/lib/saved-employee";
 import { buttonClass } from "./ButtonLink";
 import { EmployeeFields } from "./EmployeeFields";
 
-type Props = { employee?: SavedEmployee; onClose: () => void; lang: Lang; d: Dictionary };
+type Props = { employee?: Partial<Employee>; onClose: () => void; lang: Lang; d: Dictionary };
 
-/** Registers the employee's main details, or changes them. */
+/** Registers the employee's details, or changes them. */
 export function EmployeeForm({ employee, onClose, lang, d }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -19,7 +19,7 @@ export function EmployeeForm({ employee, onClose, lang, d }: Props) {
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { values, errors: found } = parseSavedEmployee(new FormData(event.currentTarget));
+    const { values, errors: found } = parseEmployee(new FormData(event.currentTarget));
     setErrors(found);
     if (Object.keys(found).length > 0) {
       setMessage(d.checkFields);
@@ -32,7 +32,7 @@ export function EmployeeForm({ employee, onClose, lang, d }: Props) {
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="mt-6 border-t border-line pt-5">
       <p className="mb-5 rounded-md border border-gold bg-[#fbf6ee] px-4 py-3">{d.formWarning}</p>
       <div className="grid items-start gap-5 sm:grid-cols-2">
-        <EmployeeFields lang={lang} d={d} errors={errors} employee={employee} only={savedFields} />
+        <EmployeeFields lang={lang} d={d} errors={errors} employee={employee} />
       </div>
       <p className="mt-4 text-sm text-muted">{d.savedOnDevice}</p>
       <p role="alert" className="mt-3 font-semibold text-danger empty:hidden">{message}</p>
