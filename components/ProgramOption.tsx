@@ -5,35 +5,32 @@ import { programKey, type FoundProgram } from "@/lib/programs";
 
 type Props = {
   found: FoundProgram;
-  /** 1, 2 or 3 when chosen, 0 when not */
-  order: number;
-  disabled: boolean;
-  onToggle: () => void;
+  chosen: boolean;
+  onChoose: () => void;
   showDetails: boolean;
   lang: Lang;
   d: Dictionary;
 };
 
 /** A program as a card that is chosen by pressing it. */
-export function ProgramOption({ found, order, disabled, onToggle, showDetails, lang, d }: Props) {
+export function ProgramOption({ found, chosen, onChoose, showDetails, lang, d }: Props) {
   const { category, program } = found;
-  const chosen = order > 0;
 
   return (
     <div
       className={`flex h-full flex-col rounded-lg border-2 transition-colors ${
-        chosen ? "border-gold-dark bg-[#fbf6ee]" : disabled ? "border-line bg-mist" : "border-line bg-white hover:border-gold"
+        chosen ? "border-gold-dark bg-[#fbf6ee]" : "border-line bg-white hover:border-gold"
       }`}
     >
-      <label className={`flex flex-1 gap-4 p-4 sm:p-5 ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}>
-        <input type="checkbox" checked={chosen} disabled={disabled} onChange={onToggle} className="peer sr-only" />
+      <label className="flex flex-1 cursor-pointer gap-4 p-4 sm:p-5">
+        <input type="radio" name="program-choice" checked={chosen} onChange={onChoose} className="peer sr-only" />
         <span
           aria-hidden="true"
-          className={`flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-lg font-bold peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-charcoal ${
-            chosen ? "border-gold-dark bg-gold-dark text-white" : disabled ? "border-line text-muted" : "border-[#7d8484] text-gold-dark"
+          className={`flex size-10 shrink-0 items-center justify-center rounded-full border-2 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-charcoal ${
+            chosen ? "border-gold-dark bg-gold-dark text-white" : "border-[#7d8484]"
           }`}
         >
-          {chosen ? order : disabled ? "" : "+"}
+          {chosen && <CheckIcon className="size-5" />}
         </span>
         <span className="min-w-0">
           <span className="block text-lg leading-snug font-bold">{program.title[lang]}</span>
@@ -53,5 +50,13 @@ export function ProgramOption({ found, order, disabled, onToggle, showDetails, l
         </Link>
       )}
     </div>
+  );
+}
+
+export function CheckIcon({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={className}>
+      <path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3" />
+    </svg>
   );
 }

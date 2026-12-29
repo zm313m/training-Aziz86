@@ -55,7 +55,7 @@ export default async function ProgramPage({ params }: Props) {
           style={{ borderColor: category.color }}
         >
           <ProgramFacts program={program} lang={lang} d={d} />
-          <ChooseButton programKey={programKey(found)} d={d} />
+          <ChooseButton program={programKey(found)} d={d} />
         </aside>
       </div>
       <SelectionBar lang={lang} d={d} />

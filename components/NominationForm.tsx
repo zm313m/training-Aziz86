@@ -1,27 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { submitNomination } from "@/lib/actions";
 import type { Dictionary } from "@/lib/dictionary";
+import { focusFirstError } from "@/lib/focus-error";
 import type { Lang } from "@/lib/i18n";
-import { educationLevels, parseNomination, type FieldErrors, type FieldName } from "@/lib/nomination";
-import { clearSelection, useSelection } from "@/lib/use-selection";
+import { parseNomination, type Employee, type FieldErrors } from "@/lib/nomination";
+import type { FoundProgram } from "@/lib/programs";
+import { chooseProgram, useSelection } from "@/lib/use-selection";
 import { buttonClass } from "./ButtonLink";
+import { EmployeeFields } from "./EmployeeFields";
 import { FieldError, FormField } from "./FormField";
-import { HireDateField } from "./HireDateField";
 import { FormSection } from "./FormSection";
 import { ProgramPicker } from "./ProgramPicker";
 
-type Props = { lang: Lang; d: Dictionary };
-type InputProps = Pick<React.ComponentProps<"input">, "type" | "inputMode" | "dir" | "autoComplete">;
+type Props = { employee?: Employee; lang: Lang; d: Dictionary };
 
-export function NominationForm({ lang, d }: Props) {
+export function NominationForm({ employee, lang, d }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
-  const { selected, ready } = useSelection();
+  const { chosen, ready } = useSelection();
   // Keeps showing what was sent while the next page opens.
-  const [sent, setSent] = useState<string[] | null>(null);
+  const [sent, setSent] = useState<FoundProgram>();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
@@ -29,11 +31,8 @@ export function NominationForm({ lang, d }: Props) {
   function showErrors(found: FieldErrors) {
     setErrors(found);
     setMessage(d.fixErrors);
-    if (found.programs) return document.getElementById("programs")?.focus();
-    const first = Array.from(formRef.current?.elements ?? []).find(
-      (el): el is HTMLInputElement => "name" in el && (el.name as string) in found,
-    );
-    first?.focus();
+    if (found.programs) document.getElementById("programs")?.focus();
+    else focusFirstError(formRef.current, found);
   }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -49,8 +48,8 @@ export function NominationForm({ lang, d }: Props) {
       try {
         const result = await submitNomination(form);
         if (result.status === "ok") {
-          setSent(selected);
-          clearSelection();
+          setSent(chosen);
+          chooseProgram("");
           router.push(`/${lang}/nomination/${result.token}`);
         } else if (result.status === "invalid") showErrors(result.errors);
         else setMessage(d.saveFailed);
@@ -60,47 +59,32 @@ export function NominationForm({ lang, d }: Props) {
     });
   }
 
-  const errorText = (name: FieldName) => {
-    const code = errors[name];
-    return code && d.errors[code];
-  };
-
-  const input = (name: Exclude<FieldName, "consent" | "reason" | "education" | "fullName" | "hireDate" | "programs">, hint?: string, props?: InputProps) => (
-    <FormField name={name} label={d[name]} hint={hint} error={errorText(name)}>
-      {(control) => <input type="text" autoComplete="off" {...control} {...props} />}
-    </FormField>
-  );
-
   return (
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="space-y-10">
-      <ProgramPicker selected={sent ?? selected} ready={ready} lang={lang} d={d} error={errorText("programs")} />
+      <ProgramPicker
+        chosen={sent ?? chosen}
+        ready={ready}
+        lang={lang}
+        d={d}
+        error={errors.programs && d.errors[errors.programs]}
+      />
 
       <FormSection title={d.participant}>
-        <FormField name="fullName" label={d.fullName} error={errorText("fullName")} wide>
-          {(control) => <input type="text" autoComplete="off" {...control} />}
-        </FormField>
-        {input("civilId", d.civilIdHint, { inputMode: "numeric" })}
-        <HireDateField lang={lang} d={d} error={errorText("hireDate")} />
-        {input("jobTitle")}
-        <FormField name="education" label={d.education} error={errorText("education")}>
-          {(control) => (
-            <select {...control} defaultValue="">
-              <option value="" disabled>{d.choose}</option>
-              {educationLevels.map((level) => (
-                <option key={level} value={level}>{d.educationOptions[level]}</option>
-              ))}
-            </select>
+        <p className="text-muted sm:col-span-2">
+          {employee ? (
+            d.filledFromAccount
+          ) : (
+            <Link href={`/${lang}#account`} className="font-semibold text-gold-dark underline underline-offset-4">
+              {d.fillFromAccount}
+            </Link>
           )}
-        </FormField>
-        {input("entity")}
-        {input("department")}
-        {input("mobile", d.mobileHint, { type: "tel", inputMode: "tel" })}
-        {input("email", undefined, { type: "email", inputMode: "email" })}
+        </p>
+        <EmployeeFields lang={lang} d={d} errors={errors} employee={employee} />
       </FormSection>
 
       <FormSection title={d.nomination}>
         <p className="text-muted sm:col-span-2">{d.approvalNote}</p>
-        <FormField name="reason" label={d.reason} hint={d.optional} error={errorText("reason")} wide>
+        <FormField name="reason" label={d.reason} hint={d.optional} error={errors.reason && d.errors[errors.reason]} wide>
           {(control) => <textarea {...control} rows={4} maxLength={600} />}
         </FormField>
       </FormSection>
@@ -116,7 +100,7 @@ export function NominationForm({ lang, d }: Props) {
           />
           <span>{d.consent}</span>
         </label>
-        <FieldError name="consent" error={errorText("consent")} />
+        <FieldError name="consent" error={errors.consent && d.errors[errors.consent]} />
       </div>
 
       <div>

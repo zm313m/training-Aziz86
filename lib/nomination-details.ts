@@ -2,7 +2,7 @@ import type { Dictionary } from "./dictionary";
 import { formatHijri, toHijri, type HijriDate } from "./hijri";
 import { formatDate, kuwaitDay, type Lang } from "./i18n";
 import type { educationLevels } from "./nomination";
-import { getHijri } from "./prayer-times";
+import { getHijri } from "./hijri-date";
 import type { SavedNomination } from "./storage";
 
 /** A saved nomination as label and value pairs, ready to show. */

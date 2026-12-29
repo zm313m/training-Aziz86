@@ -16,15 +16,13 @@ export const requiredFields = [
   "email",
 ] as const;
 
-/** The most programs one participant may request in the season. */
-export const maxPrograms = 3;
-
 export const educationLevels = ["secondary", "diploma", "bachelor", "postgraduate"] as const;
 
-export type FieldName = (typeof requiredFields)[number] | "reason" | "consent" | "programs";
+export type FieldName = (typeof requiredFields)[number] | "reason" | "consent" | "programs" | "password";
 export type ErrorCode = keyof Dictionary["errors"];
 export type FieldErrors = Partial<Record<FieldName, ErrorCode>>;
-export type Nomination = Record<Exclude<FieldName, "consent" | "programs">, string>;
+export type Employee = Record<(typeof requiredFields)[number], string>;
+export type Nomination = Employee & { reason: string };
 
 /** Turns Arabic-Indic and Persian digits into 0-9. */
 const latinDigits = (value: string) =>
@@ -39,27 +37,24 @@ export function isPastDay(value: string) {
   return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value) && value >= "1950-01-01" && value <= kuwaitDay();
 }
 
-export function parseNomination(form: FormData): {
-  values: Nomination;
-  programs: string[];
-  errors: FieldErrors;
-} {
-  const read = (name: string) => {
-    const value = form.get(name);
-    return typeof value === "string" ? value.trim() : "";
-  };
+export const cleanCivilId = (value: string) => latinDigits(value).replace(/\s/g, "");
 
-  const values = { reason: read("reason") } as Nomination;
+const read = (form: FormData, name: string) => {
+  const value = form.get(name);
+  return typeof value === "string" ? value.trim() : "";
+};
+
+/** Checks the employee's own details, for the account and for a nomination. */
+export function parseEmployee(form: FormData): { values: Employee; errors: FieldErrors } {
+  const values = {} as Employee;
   const errors: FieldErrors = {};
 
   for (const name of requiredFields) {
-    values[name] = read(name);
+    values[name] = read(form, name);
     if (!values[name]) errors[name] = "required";
     else if (values[name].length > 120) errors[name] = "tooLong";
   }
-  if (values.reason.length > 600) errors.reason = "tooLong";
-
-  values.civilId = latinDigits(values.civilId).replace(/\s/g, "");
+  values.civilId = cleanCivilId(values.civilId);
   values.mobile = latinDigits(values.mobile).replace(/[\s-]/g, "");
 
   if (!errors.civilId && !/^\d{12}$/.test(values.civilId)) errors.civilId = "civilId";
@@ -69,11 +64,23 @@ export function parseNomination(form: FormData): {
   if (!errors.education && !(educationLevels as readonly string[]).includes(values.education)) {
     errors.education = "required";
   }
-  const programs = [...new Set(form.getAll("program").filter((key) => typeof key === "string"))];
-  if (programs.length === 0 || !programs.every(findProgram)) errors.programs = "programs";
-  else if (programs.length > maxPrograms) errors.programs = "programsLimit";
+  return { values, errors };
+}
 
+export function parsePassword(form: FormData): { value: string; error?: ErrorCode } {
+  const value = String(form.get("password") ?? "");
+  if (!value) return { value, error: "required" };
+  return { value, error: value.length < 8 || value.length > 200 ? "password" : undefined };
+}
+
+export function parseNomination(form: FormData): { values: Nomination; program: string; errors: FieldErrors } {
+  const { values, errors } = parseEmployee(form);
+  const reason = read(form, "reason");
+  if (reason.length > 600) errors.reason = "tooLong";
+
+  const program = read(form, "program");
+  if (!findProgram(program)) errors.programs = "programs";
   if (form.get("consent") !== "on") errors.consent = "consent";
 
-  return { values, programs, errors };
+  return { values: { ...values, reason }, program, errors };
 }

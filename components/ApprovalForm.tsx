@@ -11,10 +11,11 @@ import { ProgramCard } from "./ProgramCard";
 
 type Props = { managerToken: string; programs: string[]; lang: Lang; d: Dictionary };
 
-/** The manager ticks the programs to approve: all of them or only some. */
+/** The manager approves the program. Older requests hold several, and there each one is ticked. */
 export function ApprovalForm({ managerToken, programs, lang, d }: Props) {
+  const several = programs.length > 1;
   const router = useRouter();
-  const [approved, setApproved] = useState<string[]>([]);
+  const [approved, setApproved] = useState<string[]>(several ? [] : programs);
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -40,11 +41,12 @@ export function ApprovalForm({ managerToken, programs, lang, d }: Props) {
   return (
     <form method="post" onSubmit={onSubmit}>
       <fieldset>
-        <legend className="text-xl font-bold">{d.choosePrograms}</legend>
-        <p className="mb-4 text-muted">{d.chooseProgramsNote}</p>
+        <legend className="text-xl font-bold">{several ? d.choosePrograms : d.requestedProgram}</legend>
+        <p className="mb-4 text-muted">{several ? d.chooseProgramsNote : d.approvalFinal}</p>
         <div className="space-y-3">
           {findPrograms(programs).map((found, i) => {
             const key = programKey(found);
+            if (!several) return <ProgramCard key={key} found={found} lang={lang} />;
             return (
               <label key={key} className="block cursor-pointer rounded-lg has-checked:ring-2 has-checked:ring-gold-dark">
                 <ProgramCard found={found} number={i + 1} lang={lang}>
@@ -63,12 +65,14 @@ export function ApprovalForm({ managerToken, programs, lang, d }: Props) {
           })}
         </div>
       </fieldset>
-      <p aria-live="polite" className="mt-4 font-semibold text-gold-dark">
-        {d.approvedCount.replace("{n}", String(approved.length)).replace("{max}", String(programs.length))}
-      </p>
+      {several && (
+        <p aria-live="polite" className="mt-4 font-semibold text-gold-dark">
+          {d.approvedCount.replace("{n}", String(approved.length)).replace("{max}", String(programs.length))}
+        </p>
+      )}
       <p role="alert" className="mt-2 font-semibold text-danger empty:hidden">{message}</p>
       <button type="submit" disabled={pending} className={`${buttonClass} mt-4 w-full sm:w-auto`}>
-        {pending ? d.sending : d.confirmApproval}
+        {pending ? d.sending : several ? d.confirmApproval : d.approveProgram}
       </button>
     </form>
   );

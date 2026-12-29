@@ -4,15 +4,15 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
 import { categories, programKey } from "@/lib/programs";
-import { toggleProgram, useSelection } from "@/lib/use-selection";
-import { ProgramOption } from "./ProgramOption";
+import { chooseProgram, useSelection } from "@/lib/use-selection";
+import { CheckIcon, ProgramOption } from "./ProgramOption";
 
-type Props = { lang: Lang; d: Dictionary; showDetails?: boolean; onToggle?: () => void };
+type Props = { lang: Lang; d: Dictionary; showDetails?: boolean; onChosen?: () => void };
 
 /** Category buttons with the programs of the open category underneath, ready to choose. */
-export function ProgramChooser({ lang, d, showDetails = true, onToggle }: Props) {
+export function ProgramChooser({ lang, d, showDetails = true, onChosen }: Props) {
   const [openId, setOpenId] = useState(categories[0].id);
-  const { selected, full } = useSelection();
+  const { chosen } = useSelection();
   const category = categories.find((c) => c.id === openId) ?? categories[0];
 
   return (
@@ -20,7 +20,6 @@ export function ProgramChooser({ lang, d, showDetails = true, onToggle }: Props)
       <div role="group" aria-label={d.categories} className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {categories.map((c) => {
           const open = c.id === category.id;
-          const count = selected.filter((key) => key.startsWith(`${c.id}/`)).length;
           return (
             <button
               key={c.id}
@@ -31,15 +30,7 @@ export function ProgramChooser({ lang, d, showDetails = true, onToggle }: Props)
               style={{ borderColor: c.color, backgroundColor: open ? c.color : "white", color: open ? "white" : c.color }}
             >
               {c.title[lang]}
-              {count > 0 && (
-                <span
-                  className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-bold"
-                  style={{ backgroundColor: open ? "white" : c.color, color: open ? c.color : "white" }}
-                >
-                  {count}
-                  <span className="sr-only"> {d.chosen}</span>
-                </span>
-              )}
+              {chosen?.category.id === c.id && <CheckIcon className="size-4 shrink-0" />}
             </button>
           );
         })}
@@ -51,28 +42,22 @@ export function ProgramChooser({ lang, d, showDetails = true, onToggle }: Props)
       </div>
 
       <ul className="mt-4 grid gap-3 sm:gap-4 md:grid-cols-2">
-        {category.programs.map((program) => {
-          const key = programKey({ category, program });
-          const order = selected.indexOf(key) + 1;
-          return (
-            <li key={key}>
-              <ProgramOption
-                found={{ category, program }}
-                order={order}
-                disabled={full && order === 0}
-                onToggle={() => {
-                  onToggle?.();
-                  toggleProgram(key);
-                }}
-                showDetails={showDetails}
-                lang={lang}
-                d={d}
-              />
-            </li>
-          );
-        })}
+        {category.programs.map((program) => (
+          <li key={program.id}>
+            <ProgramOption
+              found={{ category, program }}
+              chosen={chosen?.program === program}
+              onChoose={() => {
+                chooseProgram(programKey({ category, program }));
+                onChosen?.();
+              }}
+              showDetails={showDetails}
+              lang={lang}
+              d={d}
+            />
+          </li>
+        ))}
       </ul>
-      <p role="status" className="mt-3 font-semibold text-gold-dark empty:hidden">{full && d.limitReached}</p>
     </div>
   );
 }

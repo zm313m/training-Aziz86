@@ -63,7 +63,7 @@ export default async function NominationPage({ params }: Props) {
         {canSign ? (
           <>
             <div className="space-y-4 print:hidden">
-              {approval && (
+              {approval && nomination.programs.length > 1 && (
                 <p className="text-lg font-semibold">
                   {d.approvedCount
                     .replace("{n}", String(approval.approved.length))
@@ -102,7 +102,7 @@ export default async function NominationPage({ params }: Props) {
           </>
         ) : (
           <section>
-            <h2 className="mb-3 text-xl font-bold">{d.requestedPrograms}</h2>
+            <h2 className="mb-3 text-xl font-bold">{nomination.programs.length > 1 ? d.requestedPrograms : d.requestedProgram}</h2>
             <RequestedPrograms programs={nomination.programs} lang={lang} d={d} />
           </section>
         )}

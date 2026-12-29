@@ -1,7 +1,7 @@
 import type { Dictionary } from "@/lib/dictionary";
 import { formatHijri } from "@/lib/hijri";
 import { formatDate, formatDays, type Lang } from "@/lib/i18n";
-import { getHijri } from "@/lib/prayer-times";
+import { getHijri } from "@/lib/hijri-date";
 import { findPrograms, programKey } from "@/lib/programs";
 
 type Props = { programs: string[]; approved?: string[]; lang: Lang; d: Dictionary };

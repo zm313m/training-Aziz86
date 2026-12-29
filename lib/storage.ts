@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { maxPrograms, type ErrorCode, type Nomination } from "./nomination";
+import type { ErrorCode, Nomination } from "./nomination";
 import type { SignedType } from "./signed-file";
 import { fileStore } from "./stores/files";
 import { postgresStore } from "./stores/postgres";
@@ -9,11 +9,11 @@ export type { SavedNomination } from "./stores/types";
 
 // Server only. With a database address, everything is kept there. Without one, in the data folder.
 const databaseUrl = process.env.DATABASE_URL;
-const store = databaseUrl ? postgresStore(databaseUrl) : fileStore;
+export const store = databaseUrl ? postgresStore(databaseUrl) : fileStore;
 
-/** Saves a nomination, unless it takes the participant over the season's limit. */
+/** Saves a nomination, unless the participant already has one. The limit is one program in the season. */
 export async function saveNomination(
-  programs: string[],
+  program: string,
   values: Nomination,
 ): Promise<{ token: string } | { error: ErrorCode }> {
   const token = randomBytes(24).toString("base64url");
@@ -24,12 +24,9 @@ export async function saveNomination(
       token,
       managerToken: randomBytes(24).toString("base64url"),
       submittedAt: new Date().toISOString(),
-      programs,
+      programs: [program],
     },
-    (earlier) => {
-      if (programs.some((key) => earlier.includes(key))) return "programsRepeated";
-      if (earlier.length + programs.length > maxPrograms) return "programsLimit";
-    },
+    (earlier) => (earlier.length > 0 ? "programsLimit" : undefined),
   );
   return problem ? { error: problem } : { token };
 }

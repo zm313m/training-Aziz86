@@ -1,7 +1,7 @@
 import type { Dictionary } from "@/lib/dictionary";
 import { formatDate, kuwaitDay, type Lang } from "@/lib/i18n";
 import { formatHijri } from "@/lib/hijri";
-import { getHijri } from "@/lib/prayer-times";
+import { getHijri } from "@/lib/hijri-date";
 
 /** Today's date in both calendars. */
 export async function NominationDate({ lang, d }: { lang: Lang; d: Dictionary }) {

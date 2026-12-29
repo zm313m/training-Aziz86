@@ -1,6 +1,7 @@
 "use server";
 
 import { parseNomination, type FieldErrors } from "./nomination";
+import { getEmployee } from "./session";
 import { saveApproval, saveNomination } from "./storage";
 
 export type SubmitResult =
@@ -10,11 +11,15 @@ export type SubmitResult =
 
 /** Checks a nomination and saves it, waiting for the manager's approval. */
 export async function submitNomination(form: FormData): Promise<SubmitResult> {
-  const { values, programs, errors } = parseNomination(form);
+  // A signed-in employee can only register themselves.
+  const employee = await getEmployee();
+  if (employee) form.set("civilId", employee.civilId);
+
+  const { values, program, errors } = parseNomination(form);
   if (Object.keys(errors).length > 0) return { status: "invalid", errors };
 
   try {
-    const result = await saveNomination(programs, values);
+    const result = await saveNomination(program, values);
     if ("error" in result) return { status: "invalid", errors: { programs: result.error } };
     return { status: "ok", token: result.token };
   } catch (error) {

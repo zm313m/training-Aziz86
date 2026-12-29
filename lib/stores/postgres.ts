@@ -1,4 +1,6 @@
 import { Pool, type PoolClient } from "pg";
+import type { Employee } from "../nomination";
+import { lockMinutes, maxWrongPasswords } from "./types";
 import type { SavedNomination, SignedCopy, Store } from "./types";
 
 // Used on the published site, where files cannot be kept.
@@ -24,6 +26,19 @@ const tables = `
     type text not null,
     received_at timestamptz not null,
     file bytea not null
+  );
+  create table if not exists accounts (
+    civil_id text primary key,
+    employee jsonb not null,
+    password_hash text not null,
+    wrong_passwords integer not null default 0,
+    locked_until timestamptz,
+    created_at timestamptz not null default now()
+  );
+  create table if not exists sessions (
+    id text primary key,
+    civil_id text not null references accounts on delete cascade,
+    expires_at timestamptz not null
   );
 `;
 
@@ -161,6 +176,67 @@ export function postgresStore(url: string): Store {
       ]);
       if (!rows[0]) throw new Error("Signed copy not found");
       return rows[0].file;
+    },
+
+    async addAccount(employee, passwordHash) {
+      await prepare();
+      const { rowCount } = await pool.query(
+        "insert into accounts (civil_id, employee, password_hash) values ($1, $2, $3) on conflict do nothing",
+        [employee.civilId, JSON.stringify(employee), passwordHash],
+      );
+      return rowCount === 1;
+    },
+
+    async updateAccount(employee) {
+      await prepare();
+      await pool.query("update accounts set employee = $2 where civil_id = $1", [
+        employee.civilId,
+        JSON.stringify(employee),
+      ]);
+    },
+
+    async findLogin(civilId) {
+      await prepare();
+      const { rows } = await pool.query<{ password_hash: string; locked_until: Date | null }>(
+        "select password_hash, locked_until from accounts where civil_id = $1",
+        [civilId],
+      );
+      return rows[0] && { passwordHash: rows[0].password_hash, lockedUntil: rows[0].locked_until?.toISOString() };
+    },
+
+    async recordLogin(civilId, right) {
+      await prepare();
+      if (right) {
+        await pool.query("update accounts set wrong_passwords = 0 where civil_id = $1", [civilId]);
+        return;
+      }
+      await pool.query(
+        `update accounts set
+           locked_until = case when wrong_passwords + 1 >= $2 then now() + make_interval(mins => $3) else locked_until end,
+           wrong_passwords = case when wrong_passwords + 1 >= $2 then 0 else wrong_passwords + 1 end
+         where civil_id = $1`,
+        [civilId, maxWrongPasswords, lockMinutes],
+      );
+    },
+
+    async addSession({ id, civilId, expiresAt }) {
+      await prepare();
+      await pool.query("delete from sessions where expires_at < now()");
+      await pool.query("insert into sessions (id, civil_id, expires_at) values ($1, $2, $3)", [id, civilId, expiresAt]);
+    },
+
+    async findSession(id) {
+      await prepare();
+      const { rows } = await pool.query<{ employee: Employee }>(
+        "select a.employee from sessions s join accounts a using (civil_id) where s.id = $1 and s.expires_at > now()",
+        [id],
+      );
+      return rows[0]?.employee;
+    },
+
+    async removeSession(id) {
+      await prepare();
+      await pool.query("delete from sessions where id = $1", [id]);
     },
   };
 }

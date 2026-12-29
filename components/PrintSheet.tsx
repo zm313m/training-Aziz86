@@ -25,7 +25,7 @@ export function PrintSheet({ programs, approved, details, lang, d }: Props) {
       </div>
       <DetailList items={details} />
       <section>
-        <h3 className="mb-2 text-lg font-bold">{d.requestedPrograms}</h3>
+        <h3 className="mb-2 text-lg font-bold">{programs.length > 1 ? d.requestedPrograms : d.requestedProgram}</h3>
         <RequestedPrograms programs={programs} approved={approved} lang={lang} d={d} />
       </section>
       <SignatureBox d={d} />
