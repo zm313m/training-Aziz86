@@ -16,7 +16,7 @@ export function DeleteAccount({ lang, d }: { lang: Lang; d: Dictionary }) {
     setMessage("");
     startTransition(async () => {
       const result = await deleteAccount().catch(() => undefined);
-      if (result?.status === "ok") openFresh(`/${lang}/sign-in?done=deleted`);
+      if (result?.status === "ok") openFresh(`/${lang}?done=deleted`);
       else setMessage(d.authErrors[result?.status === "refused" ? result.reason : "failed"]);
     });
   }

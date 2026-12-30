@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProfilePage({ params }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const { email, profile, access } = (await getAccount()) ?? redirect(`/${lang}/sign-in`);
+  const { email, profile, access } = (await getAccount()) ?? redirect(`/${lang}`);
   const d = dictionaries[lang];
 
   return (

@@ -25,7 +25,7 @@ export default async function Join({ params }: { params: Promise<{ lang: string;
         {name ? (
           <JoinForm invite={invite} lang={lang} d={dictionaries[lang]} t={t} />
         ) : (
-          <ButtonLink href={`/${lang}/sign-in`}>{t.signIn}</ButtonLink>
+          <ButtonLink href={`/${lang}`}>{t.signIn}</ButtonLink>
         )}
       </div>
     </Container>

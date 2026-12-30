@@ -2,11 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { accessCookie, refreshCookie, renewSession, sessionCookies } from "@/lib/session-cookies";
 import { SupabaseError } from "@/lib/supabase";
 
-// Open without an account: signing in, the manager's private link and the link to join the staff.
-const open = /^\/(ar|en)\/(sign-in|approval\/[^/]+|admin\/join\/[^/]+)\/?$/;
+// Open without an account: the home page, where people sign in, the manager's private link and the link to join the staff.
+const open = /^\/(ar|en)(\/(sign-in|approval\/[^/]+|admin\/join\/[^/]+))?\/?$/;
 
 /**
- * Runs before every page. Renews a session that has ended, and sends visitors to sign in.
+ * Runs before every page. Renews a session that has ended, and sends visitors to the home page to sign in.
  * It only looks for the cookie: each page then checks with the database who it belongs to.
  */
 export async function proxy(request: NextRequest) {
@@ -30,8 +30,8 @@ export async function proxy(request: NextRequest) {
   // Only pages are sent elsewhere. A form that is being sent, or a file, gets its own answer.
   if (mustSignIn && request.method === "GET" && !pathname.startsWith("/api/")) {
     const lang = pathname.split("/")[1] === "en" ? "en" : "ar";
-    const url = new URL(`/${lang}/sign-in`, request.url);
-    if (pathname !== `/${lang}`) url.searchParams.set("next", pathname);
+    const url = new URL(`/${lang}`, request.url);
+    url.searchParams.set("next", pathname);
     response = NextResponse.redirect(url);
   } else {
     response = NextResponse.next({ request });

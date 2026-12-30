@@ -85,8 +85,8 @@ export const getAccount = cache(async (): Promise<Account | undefined> => {
   }
 });
 
-/** For every page: sends visitors to sign in, and accounts without a profile to fill it in. */
+/** For every page: sends visitors to the home page to sign in, and accounts without a profile to fill it in. */
 export async function requireAccount(lang: Lang) {
-  const account = (await getAccount()) ?? redirect(`/${lang}/sign-in`);
+  const account = (await getAccount()) ?? redirect(`/${lang}`);
   return { ...account, profile: account.profile ?? redirect(`/${lang}/profile`) };
 }

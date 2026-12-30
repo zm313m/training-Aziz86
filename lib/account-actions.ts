@@ -86,7 +86,7 @@ export const saveProfile = async (form: FormData) =>
 
 export async function signOut(lang: string) {
   await endSession();
-  redirect(`/${isLang(lang) ? lang : "ar"}/sign-in`);
+  redirect(`/${isLang(lang) ? lang : "ar"}`);
 }
 
 /** Deletes the signed-in account and its profile for good. Its requests stay with the administration. */
