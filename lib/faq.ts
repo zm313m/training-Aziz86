@@ -33,8 +33,8 @@ export const faq: { question: Text; answer: Text }[] = [
   {
     question: { ar: "ماذا أفعل بعد الموافقة؟", en: "What do I do once it is approved?" },
     answer: {
-      ar: "افتح صفحة طلبك من الرابط الذي حفظته، واطبع النموذج ليوقّعه مسؤولك، ثم صوّره وارفعه في الصفحة نفسها.",
-      en: "Open your request page with the link you saved and print the form for your manager to sign. Then take a photo of it and upload it on the same page.",
+      ar: "افتح صفحة طلبك بمسح رمز QR الذي حفظته، واطبع النموذج ليوقّعه مسؤولك، ثم صوّره وارفعه في الصفحة نفسها.",
+      en: "Open your request page by scanning the QR code you saved, and print the form for your manager to sign. Then take a photo of it and upload it on the same page.",
     },
   },
   {

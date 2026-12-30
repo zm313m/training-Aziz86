@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Container } from "@/components/Container";
 import { CopyLink } from "@/components/CopyLink";
+import { PageQr } from "@/components/PageQr";
 import { PrintButton } from "@/components/PrintButton";
 import { PrintSheet } from "@/components/PrintSheet";
 import { ProgressSteps } from "@/components/ProgressSteps";
@@ -70,8 +71,7 @@ export default async function NominationPage({ params }: Props) {
         )}
         {!signedAt && !rejectionReason && (
           <section className="print:hidden">
-            <p className="mb-3">{d.saveLink}</p>
-            <CopyLink id="page-link" label={d.pageLink} path={`/${lang}/nomination/${token}`} d={d} />
+            <PageQr path={`/${lang}/nomination/${token}`} fileName={found.reference} d={d} />
           </section>
         )}
 
