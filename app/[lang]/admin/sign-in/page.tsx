@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { SignInForm } from "@/components/admin/SignInForm";
 import { Container } from "@/components/Container";
-import { getAdmin } from "@/lib/admin-session";
+import { getStaff } from "@/lib/admin-session";
 import { adminTexts } from "@/lib/admin-texts";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
@@ -11,7 +11,7 @@ export { adminMetadata as generateMetadata } from "@/lib/admin-metadata";
 export default async function AdminSignIn({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  if (await getAdmin()) redirect(`/${lang}/admin`);
+  if (await getStaff()) redirect(`/${lang}/admin`);
   const t = adminTexts[lang];
 
   return (

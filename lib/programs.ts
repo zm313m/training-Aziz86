@@ -22,6 +22,8 @@ export type Program = {
   period: Period;
   /** The specialists or staff it is meant for */
   for: Text;
+  /** Who looks after its requests, once it is given to someone */
+  staffId?: number;
 };
 
 /** What is needed to choose a program, without its long texts. */

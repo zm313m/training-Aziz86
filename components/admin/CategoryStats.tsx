@@ -13,10 +13,11 @@ export function CategoryStats({ programs, counts, lang, t }: Props) {
   const groups = categories.map((category) => {
     const own = programs.filter((p) => p.category === category.id);
     return { category, own, sum: addCounts(own.map((p) => counts.get(p.id))) };
-  });
+  }).filter((g) => g.own.length > 0);
   const most = Math.max(1, ...groups.map((g) => g.sum.total));
   const words = (c: Counts) => parts.map((name) => `${t[name]}: ${c[name]}`).join(" | ");
 
+  if (groups.length === 0) return null;
   return (
     <div className="divide-y divide-line rounded-lg border border-line bg-white">
       {groups.map(({ category, own, sum }) => (

@@ -6,6 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { buttonClass } from "@/components/ButtonLink";
 import { FormField } from "@/components/FormField";
 import { FormSection } from "@/components/FormSection";
+import { inCategories, type Access } from "@/lib/access";
 import { saveProgram } from "@/lib/admin-actions";
 import type { AdminTexts } from "@/lib/admin-texts";
 import { categories } from "@/lib/categories";
@@ -15,10 +16,10 @@ import type { Lang } from "@/lib/i18n";
 import { parseProgram, type ProgramErrors, type ProgramField } from "@/lib/program-form";
 import { periods, usualPeriod, type Program } from "@/lib/programs";
 
-type Props = { program?: Program; lang: Lang; d: Dictionary; t: AdminTexts };
+type Props = { program?: Program; access: Access; lang: Lang; d: Dictionary; t: AdminTexts };
 
 /** Adds a program, or changes one. */
-export function ProgramForm({ program, lang, d, t }: Props) {
+export function ProgramForm({ program, access, lang, d, t }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<ProgramErrors>({});
@@ -84,7 +85,7 @@ export function ProgramForm({ program, lang, d, t }: Props) {
           {(control) => (
             <select {...control} defaultValue={program?.category ?? ""} onChange={suggestPeriod}>
               <option value="" disabled>{d.choose}</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.title[lang]}</option>)}
+              {categories.filter((c) => inCategories(access, c.id)).map((c) => <option key={c.id} value={c.id}>{c.title[lang]}</option>)}
             </select>
           )}
         </FormField>

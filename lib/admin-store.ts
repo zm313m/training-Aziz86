@@ -7,7 +7,7 @@ import { toRequest, type Decision, type RequestRow } from "./request-store";
 import type { SignedForm } from "./signed-file";
 import { ask, call } from "./supabase";
 
-// Server only. Every call carries the admin's token, and the database checks it again.
+// Server only. Every call carries the staff member's token, and the database checks it again.
 
 type ListRow = {
   id: number;
@@ -20,16 +20,16 @@ type ListRow = {
   category: string;
   title_ar: string;
   title_en: string;
+  staff_name: string | null;
 };
-
 
 export const isId = (id: string) => /^\d{1,15}$/.test(id);
 
 /** One page of this season's requests, newest first. */
-export async function listRequests(token: string, { search, category, status, page }: Filters): Promise<RequestPage> {
+export async function listRequests(token: string, { search, category, status, staff, page }: Filters): Promise<RequestPage> {
   const found = await call<{ total: number; rows: ListRow[] }>(
-    "admin_requests",
-    { p_season: season, p_search: search, p_category: category, p_status: status, p_page: page },
+    "staff_requests",
+    { p_season: season, p_search: search, p_category: category, p_status: status, p_staff: staff, p_page: page },
     token,
   );
   return {
@@ -43,6 +43,7 @@ export async function listRequests(token: string, { search, category, status, pa
       status: row.signed_at ? "received" : (row.decision ?? "review"),
       category: row.category,
       program: { ar: row.title_ar, en: row.title_en },
+      staffName: row.staff_name ?? undefined,
     })),
   };
 }
@@ -55,8 +56,9 @@ export async function countRequests(token: string) {
 
 export async function findRequest(token: string, id: string) {
   if (!isId(id)) return undefined;
-  const row = await call<RequestRow | null>("admin_request", { p_id: Number(id) }, token);
-  return row ? toRequest(row) : undefined;
+  type Row = RequestRow & { staff_name: string | null; decided_by: string | null };
+  const row = await call<Row | null>("admin_request", { p_id: Number(id) }, token);
+  return row ? { ...toRequest(row), staffName: row.staff_name, decidedBy: row.decided_by } : undefined;
 }
 
 /** Records a decision. The first one counts and is never replaced. */

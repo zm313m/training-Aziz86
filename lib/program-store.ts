@@ -17,6 +17,7 @@ export type ProgramRow = {
   period: Period;
   audience_ar: string;
   audience_en: string;
+  staff_id: number | null;
 };
 
 export const toProgram = (row: ProgramRow): Program => ({
@@ -29,6 +30,7 @@ export const toProgram = (row: ProgramRow): Program => ({
   days: row.days,
   period: row.period,
   for: { ar: row.audience_ar, en: row.audience_en },
+  staffId: row.staff_id ?? undefined,
 });
 
 /** This season's programs, earliest first. Asked once per page. */

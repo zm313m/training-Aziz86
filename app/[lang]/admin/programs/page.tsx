@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ProgramCard } from "@/components/ProgramCard";
-import { requireAdmin } from "@/lib/admin-session";
+import { canEditPrograms, inCategories } from "@/lib/access";
+import { requireStaff } from "@/lib/admin-session";
 import { countRequests } from "@/lib/admin-store";
 import { adminTexts } from "@/lib/admin-texts";
 import { categories } from "@/lib/categories";
@@ -18,13 +19,13 @@ type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ done?:
 export default async function AdminPrograms({ params, searchParams }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const token = await requireAdmin(lang);
+  const { token, access } = await requireStaff(lang, canEditPrograms);
   const [counts, programs, { done }] = await Promise.all([countRequests(token), getPrograms(), searchParams]);
   const d = dictionaries[lang];
   const t = adminTexts[lang];
 
   return (
-    <AdminPage title={d.programs} lang={lang} d={d} t={t}>
+    <AdminPage title={d.programs} access={access} lang={lang} d={d} t={t}>
       {(done === "saved" || done === "deleted") && (
         <p role="status" className="mb-6 rounded-md border border-[#2f6b45] bg-[#eef6f0] px-4 py-3 font-semibold text-[#24543a]">
           {t[done]}
@@ -35,7 +36,7 @@ export default async function AdminPrograms({ params, searchParams }: Props) {
         <ButtonLink href={`/${lang}/admin/programs/new`}>{t.addProgram}</ButtonLink>
       </div>
       <div className="space-y-8">
-        {categories.map((category) => {
+        {categories.filter((c) => inCategories(access, c.id)).map((category) => {
           const own = programs.filter((p) => p.category === category.id);
           return (
             <section key={category.id}>

@@ -10,15 +10,16 @@ import type { AdminTexts } from "@/lib/admin-texts";
 import { categories } from "@/lib/categories";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
+import type { StaffMember } from "@/lib/staff-store";
 import { RequestRow } from "./RequestRow";
 
-type Props = { first: RequestPage; lang: Lang; d: Dictionary; t: AdminTexts };
+type Props = { first: RequestPage; /** For the filter. Empty when there is nothing to choose. */ staff: StaffMember[]; lang: Lang; d: Dictionary; t: AdminTexts };
 
 const pageClass =
   "min-h-11 rounded-md border border-[#7d8484] bg-white px-4 font-semibold hover:bg-mist disabled:opacity-50 disabled:hover:bg-white";
 
 /** The requests, with search, filters and pages. */
-export function RequestList({ first, lang, d, t }: Props) {
+export function RequestList({ first, staff, lang, d, t }: Props) {
   const router = useRouter();
   const [filters, setFilters] = useState(noFilters);
   const [found, setFound] = useState(first);
@@ -44,7 +45,7 @@ export function RequestList({ first, lang, d, t }: Props) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const read = (name: string) => String(form.get(name) ?? "");
-    show({ search: read("search"), category: read("category"), status: read("status"), page: 1 });
+    show({ search: read("search"), category: read("category"), status: read("status"), staff: Number(read("staff")), page: 1 });
   }
 
   return (
@@ -53,7 +54,7 @@ export function RequestList({ first, lang, d, t }: Props) {
         method="post"
         role="search"
         onSubmit={onSubmit}
-        className="grid gap-4 rounded-lg bg-mist p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-end"
+        className="grid items-end gap-4 rounded-lg bg-mist p-4 sm:grid-cols-2 lg:flex lg:*:flex-1 lg:[&>:first-child]:flex-2"
       >
         <FormField name="search" label={t.search} hint={t.searchHint}>
           {(control) => <input type="search" autoComplete="off" maxLength={120} {...control} />}
@@ -74,13 +75,23 @@ export function RequestList({ first, lang, d, t }: Props) {
             </select>
           )}
         </FormField>
-        <button type="submit" disabled={pending} className={buttonClass}>{t.find}</button>
+        {staff.length > 0 && (
+          <FormField name="staff" label={t.inCharge}>
+            {(control) => (
+              <select {...control}>
+                <option value="0">{t.all}</option>
+                {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            )}
+          </FormField>
+        )}
+        <button type="submit" disabled={pending} className={`${buttonClass} lg:max-w-32`}>{t.find}</button>
       </form>
       <p role="alert" className="mt-3 font-semibold text-danger empty:hidden">{message}</p>
       <p role="status" className="mt-4 mb-2 text-muted">{t.requestCount}: {found.total}</p>
       {found.rows.length > 0 ? (
         <ul aria-busy={pending} className={`divide-y divide-line rounded-lg border border-line bg-white ${pending ? "opacity-60" : ""}`}>
-          {found.rows.map((request) => <RequestRow key={request.id} request={request} lang={lang} d={d} />)}
+          {found.rows.map((request) => <RequestRow key={request.id} request={request} staffLabel={staff.length > 0 ? t.inCharge : undefined} nobody={t.nobody} lang={lang} d={d} />)}
         </ul>
       ) : (
         <p className="rounded-lg border border-line p-6 text-center text-lg text-muted">{t.noRequests}</p>

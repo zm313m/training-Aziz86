@@ -5,8 +5,17 @@ import { getCategory } from "@/lib/categories";
 import type { Dictionary } from "@/lib/dictionary";
 import { formatDate, type Lang } from "@/lib/i18n";
 
-/** One request in the admin's list. */
-export function RequestRow({ request: r, lang, d }: { request: ListedRequest; lang: Lang; d: Dictionary }) {
+type Props = {
+  request: ListedRequest;
+  /** Given when the list should say who is in charge */
+  staffLabel?: string;
+  nobody: string;
+  lang: Lang;
+  d: Dictionary;
+};
+
+/** One request in the staff's list. */
+export function RequestRow({ request: r, staffLabel, nobody, lang, d }: Props) {
   return (
     <li>
       <Link
@@ -21,6 +30,7 @@ export function RequestRow({ request: r, lang, d }: { request: ListedRequest; la
         <span className="min-w-0">
           <span className="block font-semibold">{r.program[lang]}</span>
           <span className="block text-sm text-muted">{getCategory(r.category)?.title[lang]}</span>
+          {staffLabel && <span className="block text-sm text-muted wrap-anywhere">{staffLabel}: <bdi>{r.staffName ?? nobody}</bdi></span>}
         </span>
         <span className="md:text-end">
           <span className={`inline-block rounded-md border px-3 py-0.5 text-sm font-bold ${statusStyles[r.status]}`}>

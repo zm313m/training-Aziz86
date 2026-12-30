@@ -4,13 +4,13 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionary";
 import { FormField } from "./FormField";
 
-type Props = { d: Dictionary; isNew?: boolean; error?: string };
+type Props = { d: Dictionary; isNew?: boolean; hint?: string; error?: string };
 
 /** A password with a button that shows what was typed. */
-export function PasswordField({ d, isNew, error }: Props) {
+export function PasswordField({ d, isNew, hint, error }: Props) {
   const [shown, setShown] = useState(false);
   return (
-    <FormField name="password" label={d.password} hint={isNew ? d.passwordHint : undefined} error={error}>
+    <FormField name="password" label={d.password} hint={hint ?? (isNew ? d.passwordHint : undefined)} error={error}>
       {({ className, ...control }) => (
         <div className="flex gap-2">
           <input

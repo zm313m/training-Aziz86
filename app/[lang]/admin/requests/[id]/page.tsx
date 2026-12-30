@@ -7,7 +7,7 @@ import { RejectionNote } from "@/components/RejectionNote";
 import { RequestedProgram } from "@/components/RequestedProgram";
 import { StatusBadge } from "@/components/StatusBadge";
 import { decideAsAdmin } from "@/lib/admin-actions";
-import { requireAdmin } from "@/lib/admin-session";
+import { requireStaff } from "@/lib/admin-session";
 import { findRequest } from "@/lib/admin-store";
 import { adminTexts } from "@/lib/admin-texts";
 import { dictionaries } from "@/lib/dictionary";
@@ -20,14 +20,17 @@ export { adminMetadata as generateMetadata } from "@/lib/admin-metadata";
 export default async function AdminRequest({ params }: { params: Promise<{ lang: string; id: string }> }) {
   const { lang, id } = await params;
   if (!isLang(lang)) notFound();
-  const found = await findRequest(await requireAdmin(lang), id);
+  const { token, access } = await requireStaff(lang);
+  const found = await findRequest(token, id);
   if (!found) notFound();
   const { program, decision, rejectionReason, signedAt } = found;
   const d = dictionaries[lang];
   const t = adminTexts[lang];
+  const handling: [string, string][] = [[t.inCharge, found.staffName ?? t.nobody]];
+  if (decision) handling.push([t.decidedBy, found.decidedBy ?? t.directManager]);
 
   return (
-    <AdminPage title={t.request} lang={lang} d={d} t={t}>
+    <AdminPage title={t.request} access={access} lang={lang} d={d} t={t}>
       <div className="max-w-3xl space-y-8">
         <div className="flex flex-wrap items-center gap-4">
           <StatusBadge status={signedAt ? "received" : (decision ?? "review")} d={d} />
@@ -37,6 +40,7 @@ export default async function AdminRequest({ params }: { params: Promise<{ lang:
             </a>
           )}
         </div>
+        <DetailList items={handling} />
         <section className="rounded-lg border-t-4 border-gold bg-mist p-5">
           <h2 className="mb-4 text-xl font-bold">{d.participant}</h2>
           <DetailList items={await nominationDetails(found, lang, d)} />
