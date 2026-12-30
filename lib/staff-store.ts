@@ -2,9 +2,15 @@ import type { Role } from "./access";
 import type { Text } from "./i18n";
 import { season } from "./programs";
 import type { StaffValues } from "./staff-form";
+import type { Profile } from "./profile";
 import { call } from "./supabase";
 
 // Server only. The database allows each of these to admins, and some also to section heads.
+
+type ProfileRow = { full_name: string; civil_id: string | null; department: string; birth_date: string; phone: string };
+
+/** An account found by its civil ID, and what it is on the staff already, if anything. */
+export type FoundAccount = { email: string; profile: Profile; staff?: { role: Role; active: boolean } };
 
 /** Someone who can be given programs, with how much they already have. */
 export type StaffMember = { id: number; name: string; role: Role; active: boolean; programs: number; waiting: number };
@@ -15,6 +21,7 @@ export type StaffDetails = StaffMember & {
   can_edit_programs: boolean;
   email: string | null;
   joined: boolean;
+  profile: ProfileRow | null;
   invite: string | null;
 };
 
@@ -35,6 +42,26 @@ export const saveStaffMember = (token: string, v: StaffValues, id?: string) =>
   call<number | null>(
     "save_staff",
     { p_id: id ? Number(id) : null, p_name: v.name, p_role: v.role, p_categories: v.categories, p_can_edit: v.canEditPrograms },
+    token,
+  );
+
+/** Only for an admin. */
+export async function findAccount(token: string, civilId: string): Promise<FoundAccount | undefined> {
+  type Row = ProfileRow & { email: string; role: Role | null; active: boolean | null };
+  const row = await call<Row | null>("find_account", { p_civil_id: civilId }, token);
+  if (!row) return undefined;
+  return {
+    email: row.email,
+    profile: { fullName: row.full_name, civilId, department: row.department, birthDate: row.birth_date, phone: row.phone },
+    staff: row.role ? { role: row.role, active: row.active ?? false } : undefined,
+  };
+}
+
+/** Gives an account a role. False if it changed since it was found, or has a role already. */
+export const addStaffAccount = (token: string, civilId: string, email: string, v: StaffValues) =>
+  call<boolean>(
+    "add_staff_account",
+    { p_civil_id: civilId, p_email: email, p_role: v.role, p_categories: v.categories, p_can_edit: v.canEditPrograms },
     token,
   );
 

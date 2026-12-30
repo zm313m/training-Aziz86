@@ -40,7 +40,7 @@ export default async function RegisterPage({ params }: Props) {
         </Suspense>
         <NominationForm
           programs={(await getPrograms()).map(summarise)}
-          employee={{ fullName: profile.fullName, department: profile.department, mobile: profile.phone, email }}
+          employee={{ fullName: profile.fullName, civilId: profile.civilId, department: profile.department, mobile: profile.phone, email }}
           lang={lang}
           d={d}
         />

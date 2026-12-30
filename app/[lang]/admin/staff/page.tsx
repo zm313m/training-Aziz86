@@ -20,12 +20,13 @@ export default async function StaffPage({ params, searchParams }: Props) {
   const [staff, { done }] = await Promise.all([listStaffDetails(token), searchParams]);
   const d = dictionaries[lang];
   const t = adminTexts[lang];
+  const message = done === "saved" ? t.staffSaved : done === "added" ? t.staffAdded : done === "given" && t.roleGiven;
 
   return (
     <AdminPage title={t.staff} access={access} lang={lang} d={d} t={t}>
-      {(done === "saved" || done === "added") && (
+      {message && (
         <p role="status" className="mb-6 rounded-md border border-[#2f6b45] bg-[#eef6f0] px-4 py-3 font-semibold text-[#24543a]">
-          {done === "saved" ? t.staffSaved : t.staffAdded}
+          {message}
         </p>
       )}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">

@@ -1,8 +1,8 @@
-import { cleanPhone, isEmail, isPastDay, isPhone, type ErrorCode } from "./nomination";
+import { cleanCivilId, cleanPhone, isCivilId, isEmail, isPastDay, isPhone, type ErrorCode } from "./nomination";
 
 // Shared by the forms (instant feedback) and the server (the check that counts).
 
-export type Profile = { fullName: string; department: string; birthDate: string; phone: string };
+export type Profile = { fullName: string; civilId: string; department: string; birthDate: string; phone: string };
 export type AccountField = keyof Profile | "email" | "password";
 export type AccountErrors = Partial<Record<AccountField, ErrorCode>>;
 
@@ -12,14 +12,16 @@ export function parseProfile(form: FormData): { values: Profile; errors: Account
   const errors: AccountErrors = {};
   const values: Profile = {
     fullName: read(form, "fullName"),
+    civilId: cleanCivilId(read(form, "civilId")),
     department: read(form, "department"),
     birthDate: read(form, "birthDate"),
     phone: cleanPhone(read(form, "phone")),
   };
-  for (const name of ["fullName", "department", "birthDate", "phone"] as const) {
+  for (const name of ["fullName", "civilId", "department", "birthDate", "phone"] as const) {
     if (!values[name]) errors[name] = "required";
     else if (values[name].length > 120) errors[name] = "tooLong";
   }
+  if (!errors.civilId && !isCivilId(values.civilId)) errors.civilId = "civilId";
   if (!errors.birthDate && !isPastDay(values.birthDate, "1930-01-01")) errors.birthDate = "pastDate";
   if (!errors.phone && !isPhone(values.phone)) errors.phone = "mobile";
   return { values, errors };

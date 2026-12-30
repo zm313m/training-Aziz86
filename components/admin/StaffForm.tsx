@@ -11,14 +11,14 @@ import { categories } from "@/lib/categories";
 import type { Dictionary } from "@/lib/dictionary";
 import { focusFirstError } from "@/lib/focus-error";
 import type { Lang } from "@/lib/i18n";
-import { saveStaff } from "@/lib/staff-actions";
+import { addAccount, saveStaff } from "@/lib/staff-actions";
 import { parseStaff, type StaffErrors } from "@/lib/staff-form";
-import type { StaffDetails } from "@/lib/staff-store";
+import type { FoundAccount, StaffDetails } from "@/lib/staff-store";
 
-type Props = { member?: StaffDetails; isMe?: boolean; lang: Lang; d: Dictionary; t: AdminTexts };
+type Props = { member?: StaffDetails; /** Someone who has an account already, and gets a role */ account?: FoundAccount; isMe?: boolean; lang: Lang; d: Dictionary; t: AdminTexts };
 
 /** Adds someone, or changes their name, role and permissions. */
-export function StaffForm({ member, isMe, lang, d, t }: Props) {
+export function StaffForm({ member, account, isMe, lang, d, t }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [role, setRole] = useState<Role>(member?.role ?? "employee");
@@ -46,8 +46,9 @@ export function StaffForm({ member, isMe, lang, d, t }: Props) {
     setErrors({});
     setMessage("");
     startTransition(async () => {
-      const result = await saveStaff(member && String(member.id), form).catch(() => undefined);
-      if (result?.status === "ok") router.push(`${list}?done=${member ? "saved" : "added"}`);
+      const sent = account ? addAccount(account.profile.civilId, account.email, form) : saveStaff(member && String(member.id), form);
+      const result = await sent.catch(() => undefined);
+      if (result?.status === "ok") router.push(`${list}?done=${member ? "saved" : account ? "given" : "added"}`);
       else if (result?.status === "invalid") showErrors(result.errors);
       else setMessage(t.failures[result?.reason ?? "failed"]);
     });
@@ -55,9 +56,13 @@ export function StaffForm({ member, isMe, lang, d, t }: Props) {
 
   return (
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="space-y-8">
-      <FormField name="name" label={t.staffName} error={errorText("name")}>
-        {(control) => <input type="text" autoComplete="off" maxLength={120} defaultValue={member?.name} {...control} />}
-      </FormField>
+      {account ? (
+        <input type="hidden" name="name" value={account.profile.fullName} />
+      ) : (
+        <FormField name="name" label={t.staffName} error={errorText("name")}>
+          {(control) => <input type="text" autoComplete="off" maxLength={120} defaultValue={member?.name} {...control} />}
+        </FormField>
+      )}
       <fieldset>
         <legend className="mb-2 font-semibold">{t.role}</legend>
         <div className="space-y-3">

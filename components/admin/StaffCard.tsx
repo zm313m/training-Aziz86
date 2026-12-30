@@ -25,6 +25,11 @@ export function StaffCard({ member: m, isMe, lang, d, t }: Props) {
             {t.roles[m.role]}
             {m.role === "head" && `: ${m.categories.map((id) => getCategory(id)?.title[lang]).join(lang === "ar" ? "، " : ", ")}`}
           </p>
+          {m.profile && (
+            <p className="text-sm text-muted wrap-anywhere">
+              {[m.profile.department, `${d.phone}: ${m.profile.phone}`, m.profile.civil_id && `${d.civilId}: ${m.profile.civil_id}`].filter(Boolean).join(" | ")}
+            </p>
+          )}
           {m.email && <p className="text-sm text-muted wrap-anywhere"><bdi>{m.email}</bdi></p>}
           {!m.active && <p className="mt-1 font-bold text-danger">{t.stopped}</p>}
         </div>

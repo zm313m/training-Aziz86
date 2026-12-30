@@ -18,13 +18,15 @@ export type Account = {
   email: string;
   /** Missing until they fill it in, for accounts made before profiles or with a staff link */
   profile?: Profile;
+  /** What there is of a profile that still misses something */
+  started?: Partial<Profile>;
   /** What they may do on the admin page, if they are of the staff */
   access?: Access;
 };
 
 type AccountRow = {
   email: string;
-  profile: { full_name: string; department: string; birth_date: string; phone: string } | null;
+  profile: { full_name: string; department: string; birth_date: string; phone: string; civil_id: string | null } | null;
   access: (Omit<Access, "canEditPrograms"> & { can_edit_programs: boolean }) | null;
 };
 
@@ -71,10 +73,12 @@ export const getAccount = cache(async (): Promise<Account | undefined> => {
     const row = await call<AccountRow | null>("my_account", {}, token);
     if (!row) return undefined;
     const { email, profile: p, access: a } = row;
+    const known = p ? { fullName: p.full_name, department: p.department, birthDate: p.birth_date, phone: p.phone } : undefined;
     return {
       token,
       email,
-      profile: p ? { fullName: p.full_name, department: p.department, birthDate: p.birth_date, phone: p.phone } : undefined,
+      profile: known && p?.civil_id ? { ...known, civilId: p.civil_id } : undefined,
+      started: known,
       access: a
         ? { id: a.id, name: a.name, role: a.role, categories: a.categories, canEditPrograms: a.can_edit_programs }
         : undefined,

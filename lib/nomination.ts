@@ -41,6 +41,7 @@ export function isPastDay(value: string, from = "1950-01-01") {
 }
 
 export const cleanCivilId = (value: string) => latinDigits(value).replace(/\s/g, "");
+export const isCivilId = (value: string) => /^\d{12}$/.test(value);
 
 export const cleanPhone = (value: string) => latinDigits(value).replace(/[\s-]/g, "");
 export const isPhone = (value: string) => /^[24569]\d{7}$/.test(value);
@@ -64,7 +65,7 @@ function parseEmployee(form: FormData): { values: Employee; errors: FieldErrors 
   values.civilId = cleanCivilId(values.civilId);
   values.mobile = cleanPhone(values.mobile);
 
-  if (!errors.civilId && !/^\d{12}$/.test(values.civilId)) errors.civilId = "civilId";
+  if (!errors.civilId && !isCivilId(values.civilId)) errors.civilId = "civilId";
   if (!errors.hireDate && !isPastDay(values.hireDate)) errors.hireDate = "pastDate";
   if (!errors.mobile && !isPhone(values.mobile)) errors.mobile = "mobile";
   if (!errors.email && !isEmail(values.email)) errors.email = "email";

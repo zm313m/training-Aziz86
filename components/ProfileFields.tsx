@@ -2,7 +2,7 @@ import type { Dictionary } from "@/lib/dictionary";
 import type { AccountErrors, AccountField, Profile } from "@/lib/profile";
 import { FormField } from "./FormField";
 
-type Props = { d: Dictionary; errors: AccountErrors; profile?: Profile };
+type Props = { d: Dictionary; errors: AccountErrors; profile?: Partial<Profile> };
 
 /** The details of an account, for signing up and for changing them later. */
 export function ProfileFields({ d, errors, profile }: Props) {
@@ -14,6 +14,9 @@ export function ProfileFields({ d, errors, profile }: Props) {
     <>
       <FormField name="fullName" label={d.fullName} error={errorText("fullName")}>
         {(control) => <input type="text" autoComplete="name" defaultValue={profile?.fullName} {...control} />}
+      </FormField>
+      <FormField name="civilId" label={d.civilId} hint={d.civilIdHint} error={errorText("civilId")}>
+        {(control) => <input type="text" inputMode="numeric" autoComplete="off" defaultValue={profile?.civilId} {...control} />}
       </FormField>
       <FormField name="department" label={d.department} error={errorText("department")}>
         {(control) => <input type="text" autoComplete="off" defaultValue={profile?.department} {...control} />}
