@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { joinWithInvite } from "./admin-session";
 import { isLang } from "./i18n";
+import { removePhoto } from "./photo-store";
 import { parseLogin, parseNewLogin, parseProfile, type AccountErrors, type Profile } from "./profile";
 import { checkPassword, endSession, getAccount, makeAccount, reasonOf, startSession, type AuthFailure } from "./session";
 import { call, SupabaseError } from "./supabase";
@@ -113,6 +114,8 @@ export const deleteAccount = async () =>
     const account = await getAccount();
     if (!account) return refused("signedOut");
     if (!(await call<boolean>("delete_account", {}, account.token))) return refused("lastAdmin");
+    // Nobody can open the photo any more, so the account counts as deleted even if this fails.
+    if (account.photo) await removePhoto(account.token, account.id).catch((error) => console.error("Could not remove the photo", error));
     await endSession();
     return { status: "ok" };
   });

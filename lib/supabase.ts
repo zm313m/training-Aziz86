@@ -20,16 +20,11 @@ type Options = {
   token?: string;
 };
 
-export async function ask<T>(path: string, { method = "GET", body, token }: Options = {}): Promise<T> {
+/** One request to Supabase, as it is. Anything but a success is thrown. */
+export async function fetchFrom(path: string, { token, headers, ...init }: RequestInit & { headers?: Record<string, string>; token?: string }) {
   const response = await fetch(`${origin}/${path}`, {
-    method,
-    headers: {
-      apikey: publicKey,
-      "Content-Type": "application/json",
-      Prefer: "return=representation",
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: body && JSON.stringify(body),
+    ...init,
+    headers: { apikey: publicKey, ...headers, ...(token && { Authorization: `Bearer ${token}` }) },
     cache: "no-store",
     signal: AbortSignal.timeout(20_000),
   });
@@ -37,6 +32,13 @@ export async function ask<T>(path: string, { method = "GET", body, token }: Opti
     const found = (await response.json().catch(() => ({}))) as { code?: string; error_code?: string };
     throw new SupabaseError(response.status, String(found.error_code ?? found.code ?? ""));
   }
+  return response;
+}
+
+/** Sends JSON and reads the JSON that comes back. */
+export async function ask<T>(path: string, { method = "GET", body, token }: Options = {}): Promise<T> {
+  const headers = { "Content-Type": "application/json", Prefer: "return=representation" };
+  const response = await fetchFrom(path, { method, headers, body: body && JSON.stringify(body), token });
   const text = await response.text();
   return (text ? JSON.parse(text) : undefined) as T;
 }

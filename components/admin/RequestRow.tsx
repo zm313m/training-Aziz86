@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 import { statusStyles } from "@/components/StatusBadge";
 import type { ListedRequest } from "@/lib/admin-filters";
 import { getCategory } from "@/lib/categories";
@@ -10,6 +11,8 @@ type Props = {
   /** Given when the list should say who is in charge */
   staffLabel?: string;
   nobody?: string;
+  /** Given when the list shows people's photos: the address, or null for the first letter of the name */
+  photo?: string | null;
   /** Where it leads, when not to the staff's page */
   href?: string;
   lang: Lang;
@@ -17,7 +20,7 @@ type Props = {
 };
 
 /** One request in a list. */
-export function RequestRow({ request: r, staffLabel, nobody, href, lang, d }: Props) {
+export function RequestRow({ request: r, staffLabel, nobody, photo, href, lang, d }: Props) {
   return (
     <li>
       <Link
@@ -25,9 +28,12 @@ export function RequestRow({ request: r, staffLabel, nobody, href, lang, d }: Pr
         prefetch={false}
         className="grid gap-x-6 gap-y-2 px-4 py-4 transition-colors hover:bg-mist md:grid-cols-[1fr_1fr_13rem] md:items-center"
       >
-        <span className="min-w-0">
-          <span className="block font-bold wrap-anywhere"><bdi>{r.fullName}</bdi></span>
-          <span className="block text-sm text-muted wrap-anywhere"><bdi>{r.entity}</bdi></span>
+        <span className="flex min-w-0 items-center gap-3">
+          {photo !== undefined && <Avatar name={r.fullName} src={photo ?? undefined} className="size-11 text-lg" />}
+          <span className="min-w-0">
+            <span className="block font-bold wrap-anywhere"><bdi>{r.fullName}</bdi></span>
+            <span className="block text-sm text-muted wrap-anywhere"><bdi>{r.entity}</bdi></span>
+          </span>
         </span>
         <span className="min-w-0">
           <span className="block font-semibold">{r.program[lang]}</span>

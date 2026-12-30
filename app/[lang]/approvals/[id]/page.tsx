@@ -29,7 +29,7 @@ export default async function MyApprovalPage({ params }: Props) {
       <Link href={`/${lang}/approvals`} className="mb-4 inline-flex min-h-11 items-center font-semibold text-gold-dark underline underline-offset-4">
         {d.allApprovals}
       </Link>
-      <ApprovalView request={found} save={decideMine.bind(null, id)} lang={lang} d={d} />
+      <ApprovalView request={found} photo={found.photo ?? null} save={decideMine.bind(null, id)} lang={lang} d={d} />
     </Container>
   );
 }

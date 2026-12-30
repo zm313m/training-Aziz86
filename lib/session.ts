@@ -4,6 +4,7 @@ import { cache } from "react";
 import type { Access } from "./access";
 import type { Dictionary } from "./dictionary";
 import type { Lang } from "./i18n";
+import { photoSrc } from "./photo";
 import type { Profile } from "./profile";
 import { accessCookie, refreshCookie, sessionCookies, type Session } from "./session-cookies";
 import { ask, call, SupabaseError } from "./supabase";
@@ -14,8 +15,13 @@ export type AuthFailure = keyof Dictionary["authErrors"];
 
 /** The signed-in person. */
 export type Account = {
+  id: string;
   token: string;
   email: string;
+  /** Their full name, or the email until they give one */
+  name: string;
+  /** The address of their photo */
+  photo?: string;
   /** Missing until they fill it in, for accounts made before profiles or with a staff link */
   profile?: Profile;
   /** What there is of a profile that still misses something */
@@ -29,6 +35,8 @@ export type Account = {
 };
 
 type AccountRow = {
+  id: string;
+  photo: number | null;
   email: string;
   profile: { full_name: string; department: string; birth_date: string; phone: string; civil_id: string | null } | null;
   approvals: number | null;
@@ -82,8 +90,11 @@ export const getAccount = cache(async (): Promise<Account | undefined> => {
     const { email, profile: p, access: a } = row;
     const known = p ? { fullName: p.full_name, department: p.department, birthDate: p.birth_date, phone: p.phone } : undefined;
     return {
+      id: row.id,
       token,
       email,
+      name: p?.full_name || a?.name || email,
+      photo: photoSrc(row.photo),
       profile: known && p?.civil_id ? { ...known, civilId: p.civil_id } : undefined,
       started: known,
       approvals: row.approvals ?? undefined,

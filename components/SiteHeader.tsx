@@ -3,9 +3,12 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
 import { Container } from "./Container";
+import { HeaderPerson } from "./HeaderPerson";
 import { LanguageSwitch } from "./LanguageSwitch";
 
-export function SiteHeader({ lang, d }: { lang: Lang; d: Dictionary }) {
+type Props = { /** Who is signed in */ person?: { name: string; photo?: string }; lang: Lang; d: Dictionary };
+
+export function SiteHeader({ person, lang, d }: Props) {
   return (
     <header className="print:hidden border-b-4 border-gold bg-white">
       <Container className="flex items-center justify-between gap-3 py-3">
@@ -18,7 +21,10 @@ export function SiteHeader({ lang, d }: { lang: Lang; d: Dictionary }) {
             <span className="block text-xs text-muted sm:text-sm">{d.country}</span>
           </span>
         </Link>
-        <LanguageSwitch lang={lang} label={d.switchTo} />
+        <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-5">
+          {person && <HeaderPerson name={person.name} photo={person.photo} lang={lang} />}
+          <LanguageSwitch lang={lang} label={d.switchTo} />
+        </div>
       </Container>
     </header>
   );

@@ -38,7 +38,7 @@ export default async function ApprovalsPage({ params }: Props) {
           {items.length > 0 ? (
             <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-white">
               {items.map((request) => (
-                <RequestRow key={request.id} request={request} href={`/${lang}/approvals/${request.id}`} lang={lang} d={d} />
+                <RequestRow key={request.id} request={request} photo={request.photo ?? null} href={`/${lang}/approvals/${request.id}`} lang={lang} d={d} />
               ))}
             </ul>
           ) : (
