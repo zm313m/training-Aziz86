@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { AccountPanel } from "@/components/AccountPanel";
+import { AccountBar } from "@/components/AccountBar";
 import { CategoryGrid } from "@/components/CategoryGrid";
 import { Container } from "@/components/Container";
 import { HomeHero } from "@/components/HomeHero";
@@ -17,7 +17,7 @@ type Props = {
 // The address can hold the private page to open after signing in, so it is not passed on to other sites.
 export const metadata: Metadata = { referrer: "no-referrer" };
 
-/** The first screen: the categories and, for visitors, signing in beside them. Nothing else opens without an account. */
+/** The first screen: the categories and, for visitors, two small buttons at the top to sign in or make an account. Nothing else opens without an account. */
 export default async function HomePage({ params, searchParams }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
@@ -31,9 +31,14 @@ export default async function HomePage({ params, searchParams }: Props) {
 
   return (
     <>
+      {!account && <AccountBar next={next} asked={next !== home} d={d} />}
       <HomeHero d={d} />
-      <Container className={`py-8 sm:py-10 ${account ? "" : "grid items-start gap-10 lg:grid-cols-[25rem_minmax(0,1fr)]"}`}>
-        {!account && <AccountPanel next={next} asked={next !== home} deleted={done === "deleted"} d={d} />}
+      <Container className="py-8 sm:py-10">
+        {!account && done === "deleted" && (
+          <p role="status" className="mb-6 rounded-md border border-[#2f6b45] bg-[#eef6f0] px-4 py-3 font-semibold text-[#24543a]">
+            {d.accountDeleted}
+          </p>
+        )}
         <section id="categories" aria-labelledby="choose-title">
           <h2 id="choose-title" className="text-2xl font-bold sm:text-3xl">{d.chooseTitle}</h2>
           <p className="mt-1 mb-6 text-lg text-muted">{account ? d.chooseText : d.chooseAfterSignIn}</p>
