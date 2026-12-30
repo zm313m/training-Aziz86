@@ -44,7 +44,7 @@ export default async function LangLayout({ children, params }: Props & { childre
           {d.skip}
         </a>
         <SiteHeader lang={lang} d={d} />
-        {account && <SiteNav items={pages} label={d.mainMenu} lang={lang} />}
+        {account && <SiteNav items={pages} label={d.mainMenu} signOut={d.signOut} lang={lang} />}
         <main id="main">{children}</main>
         <SiteFooter d={d} />
       </body>
