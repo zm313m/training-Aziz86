@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { statuses, type Filters, type RequestPage } from "./admin-filters";
 import { getStaff } from "./admin-session";
-import { isId, listRequests, removeProgram, saveAdminDecision, writeProgram } from "./admin-store";
+import { isId, listRequests, removeProgram, removeRequest, saveAdminDecision, writeProgram } from "./admin-store";
 import type { Failure, Result } from "./admin-texts";
 import { getCategory } from "./categories";
 import { cleanCivilId, maxReason } from "./nomination";
@@ -49,6 +49,21 @@ export async function decideAsAdmin(id: string, decision: string, reason: string
   } catch (error) {
     console.error("Could not save the decision", error);
     return "failed";
+  }
+}
+
+export async function deleteRequest(id: string): Promise<Result> {
+  if (typeof id !== "string" || !isId(id)) return refused("failed");
+  try {
+    const signedIn = await getStaff();
+    if (!signedIn) return refused("signedOut");
+    await removeRequest(signedIn.token, id);
+    refreshPages();
+    return { status: "ok" };
+  } catch (error) {
+    if (error instanceof SupabaseError && error.status === 403) return refused("notAllowed");
+    console.error("Could not delete the request", error);
+    return refused("failed");
   }
 }
 

@@ -85,6 +85,9 @@ export async function findRequest(token: string, id: string) {
 export const saveAdminDecision = (token: string, id: string, decision: Decision, reason: string) =>
   call<void>("admin_decide", { p_id: Number(id), p_decision: decision, p_reason: reason }, token);
 
+/** Deletes a request for good. The database lets only an admin do it. */
+export const removeRequest = (token: string, id: string) => call<void>("delete_request", { p_id: Number(id) }, token);
+
 export const findSignedForm = (token: string, id: string) =>
   call<SignedForm | null>("admin_signed_form", { p_id: Number(id) }, token);
 

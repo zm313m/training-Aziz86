@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin/AdminPage";
+import { RemoveRequest } from "@/components/admin/RemoveRequest";
 import { ApprovalForm } from "@/components/ApprovalForm";
 import { buttonClass } from "@/components/ButtonLink";
 import { DetailList } from "@/components/DetailList";
 import { RejectionNote } from "@/components/RejectionNote";
 import { RequestedProgram } from "@/components/RequestedProgram";
 import { StatusBadge } from "@/components/StatusBadge";
+import { isAdmin } from "@/lib/access";
 import { decideAsAdmin } from "@/lib/admin-actions";
 import { requireStaff } from "@/lib/admin-session";
 import { findRequest } from "@/lib/admin-store";
@@ -58,6 +60,7 @@ export default async function AdminRequest({ params }: { params: Promise<{ lang:
             <ApprovalForm save={decideAsAdmin.bind(null, id)} program={summarise(program)} lang={lang} d={d} />
           </>
         )}
+        {isAdmin(access) && <RemoveRequest id={id} lang={lang} d={d} t={t} />}
       </div>
     </AdminPage>
   );

@@ -18,15 +18,18 @@ import { listStaff } from "@/lib/staff-store";
 
 export { adminMetadata as generateMetadata } from "@/lib/admin-metadata";
 
-export default async function AdminHome({ params }: { params: Promise<{ lang: string }> }) {
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ done?: string | string[] }> };
+
+export default async function AdminHome({ params, searchParams }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const { token, access } = await requireStaff(lang);
-  const [first, counts, all, staff] = await Promise.all([
+  const [first, counts, all, staff, { done }] = await Promise.all([
     listRequests(token, noFilters),
     countRequests(token),
     getPrograms(),
     canDistribute(access) ? listStaff(token) : [],
+    searchParams,
   ]);
   const programs = all.filter((p) => looksAfter(access, p));
   const waiting = programs.filter((p) => !p.staffId && canDistribute(access) && inCategories(access, p.category)).length;
@@ -38,6 +41,9 @@ export default async function AdminHome({ params }: { params: Promise<{ lang: st
 
   return (
     <AdminPage title={own ? `${t.welcome} ${access.name}` : t.title} access={access} lang={lang} d={d} t={t}>
+      {done === "deleted" && (
+        <p role="status" className="mb-8 rounded-lg border border-line border-s-4 border-s-gold bg-white p-4 font-semibold">{t.requestDeleted}</p>
+      )}
       {programs.length === 0 && <p className="mb-8 rounded-lg bg-mist p-5 text-lg">{t.noPrograms}</p>}
       {waiting > 0 && (
         <p className="mb-8 flex flex-wrap items-center justify-between gap-x-4 rounded-lg border border-line border-s-4 border-s-gold bg-white px-4 py-2 font-semibold">
