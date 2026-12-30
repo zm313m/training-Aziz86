@@ -1,15 +1,15 @@
 import type { Counts } from "./admin-counts";
-import type { Filters, RequestPage } from "./admin-filters";
+import type { Filters, ListedRequest, RequestPage } from "./admin-filters";
 import { kuwaitDay } from "./i18n";
 import type { ProgramValues } from "./program-form";
-import { season } from "./programs";
+import { season, type Program } from "./programs";
 import { toRequest, type Decision, type RequestRow } from "./request-store";
 import type { SignedForm } from "./signed-file";
 import { ask, call } from "./supabase";
 
 // Server only. Every call carries the staff member's token, and the database checks it again.
 
-type ListRow = {
+type RequestSummary = {
   id: number;
   reference: string;
   full_name: string;
@@ -17,11 +17,22 @@ type ListRow = {
   submitted_at: string;
   decision: Decision | null;
   signed_at: string | null;
+};
+type ListRow = RequestSummary & {
   category: string;
   title_ar: string;
   title_en: string;
   staff_name: string | null;
 };
+
+const toListed = (row: RequestSummary): Omit<ListedRequest, "category" | "program"> => ({
+  id: row.id,
+  reference: row.reference,
+  fullName: row.full_name,
+  entity: row.entity,
+  day: kuwaitDay(new Date(row.submitted_at)),
+  status: row.signed_at ? "received" : (row.decision ?? "review"),
+});
 
 export const isId = (id: string) => /^\d{1,15}$/.test(id);
 
@@ -35,17 +46,23 @@ export async function listRequests(token: string, { search, category, status, st
   return {
     total: found.total,
     rows: found.rows.map((row) => ({
-      id: row.id,
-      reference: row.reference,
-      fullName: row.full_name,
-      entity: row.entity,
-      day: kuwaitDay(new Date(row.submitted_at)),
-      status: row.signed_at ? "received" : (row.decision ?? "review"),
+      ...toListed(row),
       category: row.category,
       program: { ar: row.title_ar, en: row.title_en },
       staffName: row.staff_name ?? undefined,
     })),
   };
+}
+
+/** The requests of one program, newest first. */
+export async function listProgramRequests(token: string, program: Program): Promise<ListedRequest[]> {
+  const filter = new URLSearchParams({
+    program_id: `eq.${program.id}`,
+    select: "id,reference,full_name,entity,submitted_at,decision,signed_at",
+    order: "submitted_at.desc,id.desc",
+  });
+  const rows = await ask<RequestSummary[]>(`rest/v1/requests?${filter}`, { token });
+  return rows.map((row) => ({ ...toListed(row), category: program.category, program: program.title }));
 }
 
 /** How many requests each program has. Programs without any are left out. */

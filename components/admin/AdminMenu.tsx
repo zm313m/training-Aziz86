@@ -14,12 +14,12 @@ export function AdminMenu({ access, lang, d, t }: Props) {
   const root = `/${lang}/admin`;
   const path = usePathname();
   const items = [
-    { href: root, label: t.requests, shown: true },
+    { href: root, label: isAdmin(access) ? t.requests : t.myPage, shown: true },
     { href: `${root}/distribution`, label: t.distribution, shown: canDistribute(access) },
     { href: `${root}/programs`, label: d.programs, shown: canEditPrograms(access) },
     { href: `${root}/staff`, label: t.staff, shown: isAdmin(access) },
   ].filter((item) => item.shown);
-  // Request pages belong to the first item.
+  // Pages of a request or of one program belong to the first item.
   const current = items.findLast((item) => path.startsWith(item.href));
 
   return (
