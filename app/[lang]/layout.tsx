@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
+import { HelpSection } from "@/components/HelpSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteNav } from "@/components/SiteNav";
@@ -38,6 +39,7 @@ export default async function LangLayout({ children, params }: Props & { childre
   if (account?.approvals !== undefined) {
     pages.push({ path: "/approvals", label: account.approvals ? `${d.approvals} (${account.approvals})` : d.approvals });
   }
+  if (account?.newAnswers) pages.push({ path: "/questions", label: `${d.newAnswers} (${account.newAnswers})` });
   if (account?.access) pages.push({ path: "/admin", label: adminTexts[lang].title });
 
   return (
@@ -49,6 +51,7 @@ export default async function LangLayout({ children, params }: Props & { childre
         <SiteHeader lang={lang} d={d} />
         {account && <SiteNav items={pages} label={d.mainMenu} signOut={d.signOut} lang={lang} />}
         <main id="main">{children}</main>
+        <HelpSection canAsk={Boolean(account?.profile)} lang={lang} d={d} />
         <SiteFooter d={d} />
       </body>
     </html>

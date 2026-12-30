@@ -24,13 +24,17 @@ export type Account = {
   access?: Access;
   /** How many requests wait for them as a direct manager. Missing for those who never got one. */
   approvals?: number;
+  /** Answers to their questions that they have not opened yet */
+  newAnswers: number;
 };
 
 type AccountRow = {
   email: string;
   profile: { full_name: string; department: string; birth_date: string; phone: string; civil_id: string | null } | null;
   approvals: number | null;
-  access: (Omit<Access, "canEditPrograms"> & { can_edit_programs: boolean }) | null;
+  new_answers: number;
+  open_questions: number | null;
+  access: (Omit<Access, "canEditPrograms" | "openQuestions"> & { can_edit_programs: boolean }) | null;
 };
 
 /** The reason Supabase refused, in words the page has. Anything unexpected is thrown on. */
@@ -83,8 +87,16 @@ export const getAccount = cache(async (): Promise<Account | undefined> => {
       profile: known && p?.civil_id ? { ...known, civilId: p.civil_id } : undefined,
       started: known,
       approvals: row.approvals ?? undefined,
+      newAnswers: row.new_answers,
       access: a
-        ? { id: a.id, name: a.name, role: a.role, categories: a.categories, canEditPrograms: a.can_edit_programs }
+        ? {
+            id: a.id,
+            name: a.name,
+            role: a.role,
+            categories: a.categories,
+            canEditPrograms: a.can_edit_programs,
+            openQuestions: row.open_questions ?? undefined,
+          }
         : undefined,
     };
   } catch (error) {

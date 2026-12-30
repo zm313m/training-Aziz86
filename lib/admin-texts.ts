@@ -4,6 +4,13 @@ import type { Lang } from "./i18n";
 
 const ar = {
   title: "لوحة الإدارة",
+  questions: "الاستفسارات",
+  questionsWaiting: "بانتظار الرد",
+  questionsAnswered: "تم الرد عليها",
+  noQuestions: "لا توجد أسئلة بانتظار الرد.",
+  answer: "الرد",
+  sendAnswer: "إرسال الرد",
+  answerSent: "تم إرسال الرد.",
   signIn: "دخول",
   menu: "قائمة الإدارة",
   requests: "الطلبات",
@@ -145,6 +152,13 @@ export type Result = { status: "ok" } | { status: "refused"; reason: Failure };
 
 const en: AdminTexts = {
   title: "Admin page",
+  questions: "Questions",
+  questionsWaiting: "Waiting for an answer",
+  questionsAnswered: "Answered",
+  noQuestions: "No questions are waiting for an answer.",
+  answer: "Answer",
+  sendAnswer: "Send answer",
+  answerSent: "The answer was sent.",
   signIn: "Sign in",
   menu: "Admin menu",
   requests: "Requests",

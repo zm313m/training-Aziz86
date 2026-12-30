@@ -4,7 +4,7 @@ export const roles = ["admin", "head", "employee"] as const;
 export type Role = (typeof roles)[number];
 
 /** What a signed-in staff member may do. The database checks the same rules again. */
-export type Access = { id: number; name: string; role: Role; categories: string[]; canEditPrograms: boolean };
+export type Access = { id: number; name: string; role: Role; categories: string[]; canEditPrograms: boolean; /** For an admin: how many questions wait for an answer */ openQuestions?: number };
 
 export const isAdmin = (a: Access) => a.role === "admin";
 
