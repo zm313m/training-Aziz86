@@ -12,8 +12,8 @@ export const faq: { question: Text; answer: Text }[] = [
   {
     question: { ar: "كيف أسجّل في دورة؟", en: "How do I register for a program?" },
     answer: {
-      ar: "ادخل بحسابك، واختر الفئة، ثم اضغط «اختيار البرنامج». أكمل النموذج، واكتب الرقم المدني لمسؤولك المباشر، ثم أرسل الطلب.",
-      en: "Sign in, open a category and choose a program. Complete the form, enter your direct manager's civil ID number and send the request.",
+      ar: "ادخل بحسابك، واختر الفئة، ثم اضغط «اختيار البرنامج». أكمل النموذج، ثم أرسل الطلب.",
+      en: "Sign in, open a category and choose a program. Complete the form and send the request.",
     },
   },
   {
@@ -24,10 +24,10 @@ export const faq: { question: Text; answer: Text }[] = [
     },
   },
   {
-    question: { ar: "كيف يوافق مسؤولي المباشر؟", en: "How does my direct manager approve?" },
+    question: { ar: "من يوافق على طلبي؟", en: "Who approves my request?" },
     answer: {
-      ar: "يدخل بحسابه في الموقع، ويفتح «الموافقات» من القائمة العليا. لازم يكون له حساب قبل أن ترسل الطلب، ولا يصله تنبيه بالبريد، فأخبره بنفسك.",
-      en: "They sign in to their own account and open Approvals in the top menu. They need an account before you send the request. No email is sent, so let them know yourself.",
+      ar: "تراجعه الإدارة وتوافق عليه أو ترفضه، ويظهر القرار في صفحة طلبك. لا يصلك تنبيه بالبريد.",
+      en: "The administration reviews it and approves or rejects it. The decision appears on your request page. No email is sent.",
     },
   },
   {

@@ -12,19 +12,16 @@ export type SubmitResult =
   | { status: "signedOut" }
   | { status: "failed" };
 
-/** Checks a nomination and saves it, waiting for the manager's decision. */
+/** Checks a nomination and saves it, waiting for the administration's decision. */
 export async function submitNomination(form: FormData): Promise<SubmitResult> {
-  const { values, program, managerCivilId, errors } = parseNomination(form);
+  const { values, program, errors } = parseNomination(form);
   if (Object.keys(errors).length > 0) return { status: "invalid", errors };
 
   try {
     const account = await getAccount();
     if (!account) return { status: "signedOut" };
-    const result = await saveRequest(account.token, program, values, managerCivilId);
-    if ("error" in result) {
-      const field = result.error === "managerSelf" || result.error === "managerMissing" ? "managerCivilId" : "programs";
-      return { status: "invalid", errors: { [field]: result.error } };
-    }
+    const result = await saveRequest(account.token, program, values);
+    if ("error" in result) return { status: "invalid", errors: { programs: result.error } };
     return { status: "ok", token: result.token };
   } catch (error) {
     console.error("Could not save nomination", error);

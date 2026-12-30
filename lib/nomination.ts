@@ -20,7 +20,7 @@ export const educationLevels = ["secondary", "diploma", "bachelor", "postgraduat
 /** Longest reason, for a nomination or a rejection */
 export const maxReason = 600;
 
-export type FieldName = (typeof requiredFields)[number] | "reason" | "consent" | "programs" | "managerCivilId";
+export type FieldName = (typeof requiredFields)[number] | "reason" | "consent" | "programs";
 export type ErrorCode = keyof Dictionary["errors"];
 export type FieldErrors = Partial<Record<FieldName, ErrorCode>>;
 export type Employee = Record<(typeof requiredFields)[number], string>;
@@ -75,20 +75,15 @@ function parseEmployee(form: FormData): { values: Employee; errors: FieldErrors 
   return { values, errors };
 }
 
-export function parseNomination(form: FormData): { values: Nomination; program: string; managerCivilId: string; errors: FieldErrors } {
+export function parseNomination(form: FormData): { values: Nomination; program: string; errors: FieldErrors } {
   const { values, errors } = parseEmployee(form);
   const reason = read(form, "reason");
   if (reason.length > maxReason) errors.reason = "tooLong";
-
-  const managerCivilId = cleanCivilId(read(form, "managerCivilId"));
-  if (!managerCivilId) errors.managerCivilId = "required";
-  else if (!isCivilId(managerCivilId)) errors.managerCivilId = "civilId";
-  else if (managerCivilId === values.civilId) errors.managerCivilId = "managerSelf";
 
   const program = read(form, "program");
   // Only the shape is checked here. The database knows which programs exist.
   if (!/^\d{1,9}$/.test(program)) errors.programs = "programs";
   if (form.get("consent") !== "on") errors.consent = "consent";
 
-  return { values: { ...values, reason }, program, managerCivilId, errors };
+  return { values: { ...values, reason }, program, errors };
 }
