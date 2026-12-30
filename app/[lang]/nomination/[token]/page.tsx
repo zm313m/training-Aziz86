@@ -14,6 +14,7 @@ import { dictionaries } from "@/lib/dictionary";
 import { formatDate, isLang, kuwaitDay } from "@/lib/i18n";
 import { nominationDetails } from "@/lib/nomination-details";
 import { findByToken } from "@/lib/request-store";
+import { requireAccount } from "@/lib/session";
 
 type Props = { params: Promise<{ lang: string; token: string }> };
 
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NominationPage({ params }: Props) {
   const { lang, token } = await params;
   if (!isLang(lang)) notFound();
+  await requireAccount(lang);
   const found = await findByToken(token);
   if (!found) notFound();
 

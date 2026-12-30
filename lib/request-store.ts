@@ -38,7 +38,7 @@ export type RequestRow = {
 };
 
 /** Saves a request. A participant may have one in the season, not counting rejected ones. */
-export const saveRequest = (programId: string, values: Nomination) =>
+export const saveRequest = (token: string, programId: string, values: Nomination) =>
   call<{ token: string } | { error: ErrorCode }>("submit_request", {
     p_program_id: Number(programId),
     p_season: season,
@@ -52,7 +52,7 @@ export const saveRequest = (programId: string, values: Nomination) =>
     p_mobile: values.mobile,
     p_email: values.email,
     p_reason: values.reason,
-  });
+  }, token);
 
 export const toRequest = (row: RequestRow): SavedRequest => ({
   reference: row.reference,
@@ -79,7 +79,6 @@ async function find(field: "p_participant_token" | "p_manager_token", token: str
   const row = await call<RequestRow | null>("get_request", { [field]: token });
   return row ? toRequest(row) : undefined;
 }
-
 
 /** Finds a request by the participant's private address. */
 export const findByToken = (token: string) => find("p_participant_token", token);

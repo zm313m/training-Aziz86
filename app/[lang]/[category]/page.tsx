@@ -9,11 +9,9 @@ import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
 import { categories, getCategory, type Category } from "@/lib/categories";
 import { getPrograms } from "@/lib/program-store";
+import { requireAccount } from "@/lib/session";
 
 type Props = { params: Promise<{ lang: string; category: string }> };
-
-// Read on each visit, so a change in the database shows at once.
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, category } = await params;
@@ -24,6 +22,7 @@ export default async function CategoryPage({ params }: Props) {
   const { lang, category: id } = await params;
   const category = getCategory(id);
   if (!isLang(lang) || !category) notFound();
+  await requireAccount(lang);
   const d = dictionaries[lang];
   const listed = (await getPrograms()).filter((p) => p.category === category.id);
   const place = categories.indexOf(category);

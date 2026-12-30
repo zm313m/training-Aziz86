@@ -5,7 +5,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteNav } from "@/components/SiteNav";
 import { dictionaries } from "@/lib/dictionary";
-import { dirOf, isLang, langs } from "@/lib/i18n";
+import { adminTexts } from "@/lib/admin-texts";
+import { dirOf, isLang } from "@/lib/i18n";
+import { getAccount } from "@/lib/session";
 import "../globals.css";
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -15,8 +17,6 @@ const plex = IBM_Plex_Sans_Arabic({
 });
 
 type Props = { params: Promise<{ lang: string }> };
-
-export const generateStaticParams = () => langs.map((lang) => ({ lang }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -32,6 +32,10 @@ export default async function LangLayout({ children, params }: Props & { childre
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const d = dictionaries[lang];
+  // Without an account there is nowhere to go yet. When the database does not answer, the page itself says so.
+  const account = await getAccount().catch(() => undefined);
+  const pages = [{ path: "", label: d.home }, { path: "/profile", label: d.profile }];
+  if (account?.access) pages.push({ path: "/admin", label: adminTexts[lang].title });
 
   return (
     <html lang={lang} dir={dirOf(lang)} className={plex.variable}>
@@ -40,9 +44,9 @@ export default async function LangLayout({ children, params }: Props & { childre
           {d.skip}
         </a>
         <SiteHeader lang={lang} d={d} />
-        <SiteNav lang={lang} d={d} />
+        {account && <SiteNav items={pages} label={d.mainMenu} lang={lang} />}
         <main id="main">{children}</main>
-        <SiteFooter lang={lang} d={d} />
+        <SiteFooter d={d} />
       </body>
     </html>
   );

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SignOutButton } from "@/components/SignOutButton";
 import { canDistribute, canEditPrograms, isAdmin, type Access } from "@/lib/access";
-import { adminSignOut } from "@/lib/admin-actions";
 import type { AdminTexts } from "@/lib/admin-texts";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Lang } from "@/lib/i18n";
@@ -38,12 +38,10 @@ export function AdminMenu({ access, lang, d, t }: Props) {
           </Link>
         ))}
       </nav>
-      <form action={adminSignOut.bind(null, lang)} className="flex flex-wrap items-center gap-x-2">
+      <div className="flex flex-wrap items-center gap-x-2">
         <span className="ps-1 text-sm text-muted wrap-anywhere"><bdi>{access.name}</bdi> ({t.roles[access.role]})</span>
-        <button type="submit" className="min-h-11 rounded-md px-3 font-semibold text-gold-dark underline-offset-4 hover:underline">
-          {d.signOut}
-        </button>
-      </form>
+        <SignOutButton lang={lang} label={d.signOut} className="min-h-11 rounded-md px-3 font-semibold text-gold-dark underline-offset-4 hover:underline" />
+      </div>
     </div>
   );
 }

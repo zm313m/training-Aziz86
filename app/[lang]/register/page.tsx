@@ -9,12 +9,9 @@ import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
 import { getPrograms } from "@/lib/program-store";
 import { summarise } from "@/lib/programs";
-import { getEmployee } from "@/lib/session";
+import { requireAccount } from "@/lib/session";
 
 type Props = { params: Promise<{ lang: string }> };
-
-// Rendered on each visit, because the form shows today's date.
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -24,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RegisterPage({ params }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
+  const { email, profile } = await requireAccount(lang);
   const d = dictionaries[lang];
 
   return (
@@ -42,7 +40,7 @@ export default async function RegisterPage({ params }: Props) {
         </Suspense>
         <NominationForm
           programs={(await getPrograms()).map(summarise)}
-          employee={await getEmployee()}
+          employee={{ fullName: profile.fullName, department: profile.department, mobile: profile.phone, email }}
           lang={lang}
           d={d}
         />

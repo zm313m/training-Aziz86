@@ -4,8 +4,6 @@ import type { Lang } from "./i18n";
 
 const ar = {
   title: "لوحة الإدارة",
-  signInTitle: "دخول الإدارة",
-  signInText: "هذه الصفحة للإدارة ورؤساء الأقسام والموظفين المسؤولين عن الدورات.",
   signIn: "دخول",
   menu: "قائمة الإدارة",
   requests: "الطلبات",
@@ -90,7 +88,6 @@ const ar = {
   resume: "تفعيل الحساب",
   joinTitle: "الانضمام إلى لوحة الإدارة",
   joinText: "اكتب بريدك واختر كلمة مرور. ستدخل بهما لوحة الإدارة كل مرة.",
-  joinPasswordHint: "10 أحرف على الأقل",
   join: "إنشاء الحساب والدخول",
   inviteGone: "هذا الرابط لا يعمل",
   inviteGoneText: "ربما استُخدم من قبل أو انتهت مدته. اطلب رابطًا جديدًا من الإدارة. إذا كان لديك حساب، فادخل من هنا.",
@@ -122,13 +119,6 @@ const ar = {
     categories: "اختر فئة واحدة على الأقل.",
   },
   failures: {
-    wrongLogin: "البريد أو كلمة المرور غير صحيحة.",
-    notAdmin: "هذا الحساب ليس له صلاحية في لوحة الإدارة.",
-    tooMany: "محاولات كثيرة. حاول بعد قليل.",
-    weakPassword: "كلمة المرور ضعيفة. اختر كلمة أطول من 10 أحرف.",
-    badEmail: "أدخل بريدًا صحيحًا مثل name@example.com.",
-    confirmEmail: "أرسلنا رسالة تأكيد إلى بريدك. افتحها، ثم ارجع إلى هذا الرابط وأعد المحاولة.",
-    inviteEnded: "رابط الانضمام لا يعمل. اطلب رابطًا جديدًا من الإدارة.",
     notAllowed: "ليست لديك صلاحية لهذه العملية.",
     signedOut: "انتهت جلستك. افتح لوحة الإدارة في صفحة جديدة وسجّل الدخول، ثم احفظ مرة أخرى.",
     hasRequests: "لا يمكن حذف هذا البرنامج لأن عليه طلبات.",
@@ -143,8 +133,6 @@ export type Result = { status: "ok" } | { status: "refused"; reason: Failure };
 
 const en: AdminTexts = {
   title: "Admin page",
-  signInTitle: "Admin sign-in",
-  signInText: "For admins, section heads and the staff in charge of programs.",
   signIn: "Sign in",
   menu: "Admin menu",
   requests: "Requests",
@@ -229,7 +217,6 @@ const en: AdminTexts = {
   resume: "Resume account",
   joinTitle: "Join the admin page",
   joinText: "Enter your email and choose a password. You will sign in with them every time.",
-  joinPasswordHint: "at least 10 characters",
   join: "Create account and sign in",
   inviteGone: "This link does not work",
   inviteGoneText: "It may have been used already or have ended. Ask an admin for a new one. If you have an account, sign in here.",
@@ -261,13 +248,6 @@ const en: AdminTexts = {
     categories: "Choose at least one category.",
   },
   failures: {
-    wrongLogin: "The email or password is not correct.",
-    notAdmin: "This account has no access to the admin page.",
-    tooMany: "Too many attempts. Try again shortly.",
-    weakPassword: "The password is weak. Choose one longer than 10 characters.",
-    badEmail: "Enter a valid email like name@example.com.",
-    confirmEmail: "We sent a message to your email. Open it to confirm, then come back to this link and try again.",
-    inviteEnded: "The link to join does not work. Ask an admin for a new one.",
     notAllowed: "You do not have permission for this.",
     signedOut: "Your session has ended. Open the admin page in a new tab and sign in, then save again.",
     hasRequests: "This program cannot be deleted because it has requests.",

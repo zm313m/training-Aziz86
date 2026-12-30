@@ -1,70 +1,100 @@
 "use server";
 
-import { addAccount, findLogin, recordLogin, updateAccount } from "./account-store";
-import { cleanCivilId, parseEmployee, parsePassword, type ErrorCode, type FieldErrors } from "./nomination";
-import { checkPassword, hashPassword } from "./password";
-import { endSession, getEmployee, startSession } from "./session";
+import { redirect } from "next/navigation";
+import { joinWithInvite } from "./admin-session";
+import { isLang } from "./i18n";
+import { parseLogin, parseNewLogin, parseProfile, type AccountErrors, type Profile } from "./profile";
+import { checkPassword, endSession, getAccount, makeAccount, reasonOf, startSession, type AuthFailure } from "./session";
+import { call } from "./supabase";
 
 export type AccountResult =
   | { status: "ok" }
-  | { status: "invalid"; errors: FieldErrors }
-  | { status: "refused"; reason: ErrorCode }
-  | { status: "failed" };
+  | { status: "invalid"; errors: AccountErrors }
+  | { status: "refused"; reason: AuthFailure };
+
+const refused = (reason: AuthFailure): AccountResult => ({ status: "refused", reason });
 
 async function attempt(work: () => Promise<AccountResult>): Promise<AccountResult> {
   try {
     return await work();
   } catch (error) {
     console.error("Account request failed", error);
-    return { status: "failed" };
+    return refused("failed");
   }
 }
 
-export const signUp = async (form: FormData) =>
-  attempt(async () => {
-    const { values, errors } = parseEmployee(form);
-    const password = parsePassword(form);
-    if (password.error) errors.password = password.error;
-    if (Object.keys(errors).length > 0) return { status: "invalid", errors };
-
-    if (!(await addAccount(values, await hashPassword(password.value)))) {
-      return { status: "refused", reason: "accountExists" };
-    }
-    await startSession(values.civilId);
-    return { status: "ok" };
-  });
+const writeProfile = (token: string, p: Profile) =>
+  call<void>(
+    "save_profile",
+    { p_full_name: p.fullName, p_department: p.department, p_birth_date: p.birthDate, p_phone: p.phone },
+    token,
+  );
 
 export const signIn = async (form: FormData) =>
   attempt(async () => {
-    const civilId = cleanCivilId(String(form.get("civilId") ?? ""));
-    const password = String(form.get("password") ?? "").slice(0, 200);
-    const login = await findLogin(civilId);
-    if (login?.lockedUntil && login.lockedUntil > new Date().toISOString()) {
-      return { status: "refused", reason: "locked" };
-    }
-    if (!(await checkPassword(password, login?.passwordHash))) {
-      if (login) await recordLogin(civilId, false);
-      return { status: "refused", reason: "wrongLogin" };
-    }
-    await recordLogin(civilId, true);
-    await startSession(civilId);
-    return { status: "ok" };
-  });
-
-export const signOut = async () =>
-  attempt(async () => {
-    await endSession();
-    return { status: "ok" };
-  });
-
-/** Changes the signed-in employee's details. The civil ID stays as it is. */
-export const updateEmployee = async (form: FormData) =>
-  attempt(async () => {
-    const employee = await getEmployee();
-    if (!employee) return { status: "refused", reason: "signedOut" };
-    form.set("civilId", employee.civilId);
-    const { values, errors } = parseEmployee(form);
+    const { email, password, errors } = parseLogin(form);
     if (Object.keys(errors).length > 0) return { status: "invalid", errors };
-    await updateAccount(values);
+    if (email.length > 200 || password.length > 200) return refused("wrongLogin");
+    try {
+      await startSession(await checkPassword(email, password));
+    } catch (error) {
+      return refused(reasonOf(error));
+    }
+    return { status: "ok" };
+  });
+
+export const signUp = async (form: FormData) =>
+  attempt(async () => {
+    const { values, errors } = parseProfile(form);
+    const login = parseNewLogin(form);
+    const found = { ...errors, ...login.errors };
+    if (Object.keys(found).length > 0) return { status: "invalid", errors: found };
+
+    let session;
+    try {
+      session = await makeAccount(login.email, login.password);
+    } catch (error) {
+      return refused(reasonOf(error));
+    }
+    const { access_token, refresh_token, expires_in } = session;
+    if (!access_token || !refresh_token || !expires_in) return refused("confirmEmail");
+    await startSession({ access_token, refresh_token, expires_in });
+    // If this fails the account is there all the same, and the profile page asks for the details again.
+    await writeProfile(access_token, values).catch((error) => console.error("Could not save the new profile", error));
+    return { status: "ok" };
+  });
+
+/** Joins the staff with the link an admin sent. */
+export const join = async (invite: string, form: FormData) =>
+  attempt(async () => {
+    if (typeof invite !== "string") return refused("inviteEnded");
+    const { email, password, errors } = parseNewLogin(form);
+    if (Object.keys(errors).length > 0) return { status: "invalid", errors };
+    const reason = await joinWithInvite(invite, email, password);
+    return reason ? refused(reason) : { status: "ok" };
+  });
+
+export const saveProfile = async (form: FormData) =>
+  attempt(async () => {
+    const { values, errors } = parseProfile(form);
+    if (Object.keys(errors).length > 0) return { status: "invalid", errors };
+    const account = await getAccount();
+    if (!account) return refused("signedOut");
+    await writeProfile(account.token, values);
+    return { status: "ok" };
+  });
+
+export async function signOut(lang: string) {
+  await endSession();
+  redirect(`/${isLang(lang) ? lang : "ar"}/sign-in`);
+}
+
+/** Deletes the signed-in account and its profile for good. Its requests stay with the administration. */
+export const deleteAccount = async () =>
+  attempt(async () => {
+    const account = await getAccount();
+    if (!account) return refused("signedOut");
+    if (!(await call<boolean>("delete_account", {}, account.token))) return refused("lastAdmin");
+    await endSession();
     return { status: "ok" };
   });

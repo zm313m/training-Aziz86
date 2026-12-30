@@ -10,14 +10,12 @@ type Props = {
   errors: FieldErrors;
   /** Details that are already known */
   employee?: Partial<Employee>;
-  /** The civil ID of an account cannot be changed. */
-  fixedCivilId?: boolean;
 };
 type PlainField = "civilId" | "jobTitle" | "entity" | "department" | "mobile" | "email";
-type InputProps = Pick<React.ComponentProps<"input">, "type" | "inputMode" | "readOnly">;
+type InputProps = Pick<React.ComponentProps<"input">, "type" | "inputMode">;
 
-/** The employee's details, used by the account and by the nomination form. */
-export function EmployeeFields({ lang, d, errors, employee, fixedCivilId }: Props) {
+/** The employee's details in the nomination form. */
+export function EmployeeFields({ lang, d, errors, employee }: Props) {
   const errorText = (name: FieldName) => {
     const code = errors[name];
     return code && d.errors[code];
@@ -25,16 +23,7 @@ export function EmployeeFields({ lang, d, errors, employee, fixedCivilId }: Prop
 
   const input = (name: PlainField, hint?: string, props?: InputProps) => (
     <FormField name={name} label={d[name]} hint={hint} error={errorText(name)}>
-      {({ className, ...control }) => (
-        <input
-          type="text"
-          autoComplete="off"
-          defaultValue={employee?.[name]}
-          className={`${className} read-only:bg-mist`}
-          {...control}
-          {...props}
-        />
-      )}
+      {(control) => <input type="text" autoComplete="off" defaultValue={employee?.[name]} {...control} {...props} />}
     </FormField>
   );
 
@@ -43,7 +32,7 @@ export function EmployeeFields({ lang, d, errors, employee, fixedCivilId }: Prop
       <FormField name="fullName" label={d.fullName} error={errorText("fullName")} wide>
         {(control) => <input type="text" autoComplete="off" defaultValue={employee?.fullName} {...control} />}
       </FormField>
-      {input("civilId", d.civilIdHint, { inputMode: "numeric", readOnly: fixedCivilId })}
+      {input("civilId", d.civilIdHint, { inputMode: "numeric" })}
       <HireDateField lang={lang} d={d} error={errorText("hireDate")} defaultDay={employee?.hireDate} />
       {input("jobTitle")}
       <FormField name="education" label={d.education} error={errorText("education")}>

@@ -1,13 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { statuses, type Filters, type RequestPage } from "./admin-filters";
-import { endAdminSession, getStaff, startAdminSession } from "./admin-session";
+import { getStaff } from "./admin-session";
 import { isId, listRequests, removeProgram, saveAdminDecision, writeProgram } from "./admin-store";
 import type { Failure, Result } from "./admin-texts";
 import { getCategory } from "./categories";
-import { isLang } from "./i18n";
 import { cleanCivilId, maxReason } from "./nomination";
 import { parseProgram, type ProgramErrors } from "./program-form";
 import { SupabaseError } from "./supabase";
@@ -16,23 +14,6 @@ const refused = (reason: Failure): Result => ({ status: "refused", reason });
 
 /** So that pages opened earlier show the change too. */
 const refreshPages = () => revalidatePath("/", "layout");
-
-export async function adminSignIn(email: string, password: string): Promise<Result> {
-  if (typeof email !== "string" || typeof password !== "string") return refused("wrongLogin");
-  if (!email.trim() || !password || email.length > 200 || password.length > 200) return refused("wrongLogin");
-  try {
-    const reason = await startAdminSession(email.trim(), password);
-    return reason ? refused(reason) : { status: "ok" };
-  } catch (error) {
-    console.error("Could not sign the admin in", error);
-    return refused("failed");
-  }
-}
-
-export async function adminSignOut(lang: string) {
-  await endAdminSession();
-  redirect(`/${isLang(lang) ? lang : "ar"}/admin/sign-in`);
-}
 
 /** Finds requests. The search is sent this way so that names never appear in a page address. */
 export async function findRequests(filters: Filters): Promise<RequestPage | "signedOut" | "failed"> {

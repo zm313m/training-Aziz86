@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getStaff, joinWithInvite } from "./admin-session";
+import { getStaff } from "./admin-session";
 import { isId } from "./admin-store";
 import type { Failure, Result } from "./admin-texts";
 import { parseStaff, type StaffErrors } from "./staff-form";
@@ -51,17 +51,4 @@ export async function assign(programs: number[], staff: number | null, reason: s
   if (!Array.isArray(programs) || programs.length === 0 || programs.length > 500 || !programs.every(isNumber)) return refused("failed");
   if ((staff !== null && !isNumber(staff)) || typeof reason !== "string" || reason.length > 300) return refused("failed");
   return change("give out the programs", (token) => assignPrograms(token, programs, staff, reason));
-}
-
-export async function join(invite: string, email: string, password: string): Promise<Result> {
-  if ([invite, email, password].some((text) => typeof text !== "string" || text.length > 200)) return refused("failed");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return refused("badEmail");
-  if (password.length < 10) return refused("weakPassword");
-  try {
-    const reason = await joinWithInvite(invite, email.trim(), password);
-    return reason ? refused(reason) : { status: "ok" };
-  } catch (error) {
-    console.error("Could not join", error);
-    return refused("failed");
-  }
 }

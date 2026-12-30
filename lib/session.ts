@@ -1,43 +1,92 @@
-import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
-import { accountsReady, addSession, findSession, removeSession } from "./account-store";
-import type { Employee } from "./nomination";
+import type { Access } from "./access";
+import type { Dictionary } from "./dictionary";
+import type { Lang } from "./i18n";
+import type { Profile } from "./profile";
+import { accessCookie, refreshCookie, sessionCookies, type Session } from "./session-cookies";
+import { ask, call, SupabaseError } from "./supabase";
 
-// Server only. The browser holds a random secret, and only its fingerprint is saved.
-const cookieName = "employee-session";
-const lifetime = 7 * 24 * 60 * 60;
+// Server only. Supabase keeps the emails and passwords, and checks them.
 
-const fingerprint = (secret: string) => createHash("sha256").update(secret).digest("hex");
+export type AuthFailure = keyof Dictionary["authErrors"];
 
-export async function startSession(civilId: string) {
-  const secret = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + lifetime * 1000);
-  await addSession(fingerprint(secret), civilId, expiresAt);
-  (await cookies()).set(cookieName, secret, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    expires: expiresAt,
-  });
+/** The signed-in person. */
+export type Account = {
+  token: string;
+  email: string;
+  /** Missing until they fill it in, for accounts made before profiles or with a staff link */
+  profile?: Profile;
+  /** What they may do on the admin page, if they are of the staff */
+  access?: Access;
+};
+
+type AccountRow = {
+  email: string;
+  profile: { full_name: string; department: string; birth_date: string; phone: string } | null;
+  access: (Omit<Access, "canEditPrograms"> & { can_edit_programs: boolean }) | null;
+};
+
+/** The reason Supabase refused, in words the page has. Anything unexpected is thrown on. */
+export function reasonOf(error: unknown): AuthFailure {
+  if (!(error instanceof SupabaseError)) throw error;
+  if (error.status === 429) return "tooMany";
+  if (error.code === "user_already_exists" || error.code === "email_exists") return "accountExists";
+  if (error.code === "weak_password") return "weakPassword";
+  if (error.code === "email_not_confirmed") return "confirmEmail";
+  if (error.code === "email_address_invalid" || error.code === "validation_failed") return "badEmail";
+  if (error.status === 400) return "wrongLogin";
+  throw error;
 }
+
+export const checkPassword = (email: string, password: string) =>
+  ask<Session>("auth/v1/token?grant_type=password", { method: "POST", body: { email, password } });
+
+/** Makes an account. There is no session yet if Supabase wants the email confirmed first. */
+export const makeAccount = (email: string, password: string) =>
+  ask<Partial<Session>>("auth/v1/signup", { method: "POST", body: { email, password } });
+
+export async function startSession(session: Session) {
+  const jar = await cookies();
+  for (const cookie of sessionCookies(session)) jar.set(cookie);
+}
+
+/** Ends a token at Supabase. The cookies are removed even if Supabase does not answer. */
+export const revoke = (token: string) => ask("auth/v1/logout?scope=local", { method: "POST", token }).catch(() => undefined);
 
 export async function endSession() {
   const jar = await cookies();
-  const secret = jar.get(cookieName)?.value;
-  jar.delete(cookieName);
-  if (secret) await removeSession(fingerprint(secret));
+  const token = jar.get(accessCookie)?.value;
+  jar.delete(accessCookie);
+  jar.delete(refreshCookie);
+  if (token) await revoke(token);
 }
 
-/** The signed-in employee's details, or undefined. Asked once per page. */
-export const getEmployee = cache(async (): Promise<Employee | undefined> => {
-  const secret = (await cookies()).get(cookieName)?.value;
-  if (!accountsReady || !secret) return undefined;
+/** The signed-in account, or undefined. Checked with the database once per page. */
+export const getAccount = cache(async (): Promise<Account | undefined> => {
+  const token = (await cookies()).get(accessCookie)?.value;
+  if (!token) return undefined;
   try {
-    return await findSession(fingerprint(secret));
+    const row = await call<AccountRow | null>("my_account", {}, token);
+    if (!row) return undefined;
+    const { email, profile: p, access: a } = row;
+    return {
+      token,
+      email,
+      profile: p ? { fullName: p.full_name, department: p.department, birthDate: p.birth_date, phone: p.phone } : undefined,
+      access: a
+        ? { id: a.id, name: a.name, role: a.role, categories: a.categories, canEditPrograms: a.can_edit_programs }
+        : undefined,
+    };
   } catch (error) {
-    console.error("Could not read the session", error);
-    return undefined;
+    if (error instanceof SupabaseError && [401, 403].includes(error.status)) return undefined;
+    throw error;
   }
 });
+
+/** For every page: sends visitors to sign in, and accounts without a profile to fill it in. */
+export async function requireAccount(lang: Lang) {
+  const account = (await getAccount()) ?? redirect(`/${lang}/sign-in`);
+  return { ...account, profile: account.profile ?? redirect(`/${lang}/profile`) };
+}

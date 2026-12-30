@@ -1,4 +1,5 @@
 import { findByToken, readSignedFile, saveSignedFile } from "@/lib/request-store";
+import { getAccount } from "@/lib/session";
 import { showSignedForm } from "@/lib/show-signed-form";
 import { detectType, maxSignedBytes, type UploadError } from "@/lib/signed-file";
 
@@ -14,6 +15,7 @@ export async function POST(request: Request, { params }: Context) {
   if (length > maxSignedBytes + 10_000) return refuse("size", 413);
 
   try {
+    if (!(await getAccount())) return refuse("failed", 401);
     const { token } = await params;
     const found = await findByToken(token);
     if (!found) return refuse("failed", 404);
@@ -35,8 +37,9 @@ export async function POST(request: Request, { params }: Context) {
   }
 }
 
-/** Shows the signed form to whoever holds the private address. */
+/** Shows the signed form to someone signed in who holds the private address. */
 export async function GET(_request: Request, { params }: Context) {
+  if (!(await getAccount())) return new Response(null, { status: 401 });
   const { token } = await params;
   return showSignedForm(await readSignedFile(token));
 }

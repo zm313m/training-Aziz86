@@ -20,7 +20,7 @@ export const educationLevels = ["secondary", "diploma", "bachelor", "postgraduat
 /** Longest reason, for a nomination or a rejection */
 export const maxReason = 600;
 
-export type FieldName = (typeof requiredFields)[number] | "reason" | "consent" | "programs" | "password";
+export type FieldName = (typeof requiredFields)[number] | "reason" | "consent" | "programs";
 export type ErrorCode = keyof Dictionary["errors"];
 export type FieldErrors = Partial<Record<FieldName, ErrorCode>>;
 export type Employee = Record<(typeof requiredFields)[number], string>;
@@ -33,22 +33,26 @@ export const latinDigits = (value: string) =>
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
 
-/** True for a real YYYY-MM-DD day from 1950 up to today. */
-export function isPastDay(value: string) {
+/** True for a real YYYY-MM-DD day up to today. */
+export function isPastDay(value: string, from = "1950-01-01") {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const day = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value) && value >= "1950-01-01" && value <= kuwaitDay();
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value) && value >= from && value <= kuwaitDay();
 }
 
 export const cleanCivilId = (value: string) => latinDigits(value).replace(/\s/g, "");
+
+export const cleanPhone = (value: string) => latinDigits(value).replace(/[\s-]/g, "");
+export const isPhone = (value: string) => /^[24569]\d{7}$/.test(value);
+export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 
 const read = (form: FormData, name: string) => {
   const value = form.get(name);
   return typeof value === "string" ? value.trim() : "";
 };
 
-/** Checks the employee's own details, for the registration and for a nomination. */
-export function parseEmployee(form: FormData): { values: Employee; errors: FieldErrors } {
+/** Checks the employee's own details. */
+function parseEmployee(form: FormData): { values: Employee; errors: FieldErrors } {
   const values = {} as Employee;
   const errors: FieldErrors = {};
 
@@ -58,22 +62,16 @@ export function parseEmployee(form: FormData): { values: Employee; errors: Field
     else if (values[name].length > 120) errors[name] = "tooLong";
   }
   values.civilId = cleanCivilId(values.civilId);
-  values.mobile = latinDigits(values.mobile).replace(/[\s-]/g, "");
+  values.mobile = cleanPhone(values.mobile);
 
   if (!errors.civilId && !/^\d{12}$/.test(values.civilId)) errors.civilId = "civilId";
-  if (!errors.hireDate && !isPastDay(values.hireDate)) errors.hireDate = "hireDate";
-  if (!errors.mobile && !/^[24569]\d{7}$/.test(values.mobile)) errors.mobile = "mobile";
-  if (!errors.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) errors.email = "email";
+  if (!errors.hireDate && !isPastDay(values.hireDate)) errors.hireDate = "pastDate";
+  if (!errors.mobile && !isPhone(values.mobile)) errors.mobile = "mobile";
+  if (!errors.email && !isEmail(values.email)) errors.email = "email";
   if (!errors.education && !(educationLevels as readonly string[]).includes(values.education)) {
     errors.education = "required";
   }
   return { values, errors };
-}
-
-export function parsePassword(form: FormData): { value: string; error?: ErrorCode } {
-  const value = String(form.get("password") ?? "");
-  if (!value) return { value, error: "required" };
-  return { value, error: value.length < 8 || value.length > 200 ? "password" : undefined };
 }
 
 export function parseNomination(form: FormData): { values: Nomination; program: string; errors: FieldErrors } {
