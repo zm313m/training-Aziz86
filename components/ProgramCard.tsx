@@ -1,3 +1,4 @@
+import { dictionaries } from "@/lib/dictionary";
 import { formatDate, formatDays, type Lang } from "@/lib/i18n";
 import { categoryOf, type ProgramSummary } from "@/lib/programs";
 
@@ -14,7 +15,8 @@ export function ProgramCard({ program, lang, children }: Props) {
       <div className="min-w-0 flex-1">
         <p className="font-bold">{program.title[lang]}</p>
         <p className="text-sm text-muted">
-          {category.title[lang]} | {formatDate(program.start, lang)} | {formatDays(program.days, lang)}
+          {category.title[lang]} | {formatDate(program.start, lang)} | {formatDays(program.days, lang)} |{" "}
+          {dictionaries[lang].periods[program.period]}
         </p>
       </div>
       {children}

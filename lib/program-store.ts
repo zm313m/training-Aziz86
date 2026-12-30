@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { season, type Program } from "./programs";
+import { season, type Period, type Program } from "./programs";
 import { readRows } from "./supabase";
 
 /** A row of the "programs" table, as JSON. */
@@ -14,9 +14,9 @@ export type ProgramRow = {
   objectives_en: string[];
   start_date: string;
   days: number;
-  hours: number;
-  venue_ar: string;
-  venue_en: string;
+  period: Period;
+  audience_ar: string;
+  audience_en: string;
 };
 
 export const toProgram = (row: ProgramRow): Program => ({
@@ -27,8 +27,8 @@ export const toProgram = (row: ProgramRow): Program => ({
   objectives: { ar: row.objectives_ar, en: row.objectives_en },
   start: row.start_date,
   days: row.days,
-  hours: row.hours,
-  venue: { ar: row.venue_ar, en: row.venue_en },
+  period: row.period,
+  for: { ar: row.audience_ar, en: row.audience_en },
 });
 
 /** This season's programs, earliest first. Asked once per page. */

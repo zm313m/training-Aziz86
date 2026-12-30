@@ -13,7 +13,7 @@ import type { Dictionary } from "@/lib/dictionary";
 import { focusFirstError } from "@/lib/focus-error";
 import type { Lang } from "@/lib/i18n";
 import { parseProgram, type ProgramErrors, type ProgramField } from "@/lib/program-form";
-import type { Program } from "@/lib/programs";
+import { periods, usualPeriod, type Program } from "@/lib/programs";
 
 type Props = { program?: Program; lang: Lang; d: Dictionary; t: AdminTexts };
 
@@ -52,11 +52,11 @@ export function ProgramForm({ program, lang, d, t }: Props) {
     const code = errors[name];
     return code && t.errors[code];
   };
-  const number = (name: "days" | "hours") => (
-    <FormField name={name} label={t.fields[name]} error={errorText(name)}>
-      {(control) => <input type="text" inputMode="numeric" autoComplete="off" defaultValue={program?.[name]} {...control} />}
-    </FormField>
-  );
+  /** Fills in the usual period of a new program's category. It can still be changed. */
+  function suggestPeriod(event: React.ChangeEvent<HTMLSelectElement>) {
+    const period = event.target.form?.elements.namedItem("period");
+    if (!program && period instanceof HTMLSelectElement) period.value = usualPeriod(event.target.value);
+  }
   const texts = (of: Lang) => {
     const dir = of === "ar" ? "rtl" : "ltr";
     return (
@@ -70,8 +70,8 @@ export function ProgramForm({ program, lang, d, t }: Props) {
         <FormField name={`objectives_${of}`} label={t.fields.objectives} hint={t.onePerLine} error={errorText(`objectives_${of}`)} wide>
           {(control) => <textarea rows={6} lang={of} dir={dir} defaultValue={program?.objectives[of].join("\n")} {...control} />}
         </FormField>
-        <FormField name={`venue_${of}`} label={t.fields.venue} error={errorText(`venue_${of}`)} wide>
-          {(control) => <input type="text" lang={of} dir={dir} autoComplete="off" defaultValue={program?.venue[of]} {...control} />}
+        <FormField name={`audience_${of}`} label={t.fields.audience} hint={t.audienceHint} error={errorText(`audience_${of}`)} wide>
+          {(control) => <input type="text" lang={of} dir={dir} autoComplete="off" defaultValue={program?.for[of]} {...control} />}
         </FormField>
       </>
     );
@@ -82,7 +82,7 @@ export function ProgramForm({ program, lang, d, t }: Props) {
       <FormSection title={t.basics}>
         <FormField name="category" label={t.category} error={errorText("category")}>
           {(control) => (
-            <select {...control} defaultValue={program?.category ?? ""}>
+            <select {...control} defaultValue={program?.category ?? ""} onChange={suggestPeriod}>
               <option value="" disabled>{d.choose}</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.title[lang]}</option>)}
             </select>
@@ -91,8 +91,17 @@ export function ProgramForm({ program, lang, d, t }: Props) {
         <FormField name="start_date" label={d.start} error={errorText("start_date")}>
           {(control) => <input type="date" defaultValue={program?.start} {...control} />}
         </FormField>
-        {number("days")}
-        {number("hours")}
+        <FormField name="days" label={t.fields.days} error={errorText("days")}>
+          {(control) => <input type="text" inputMode="numeric" autoComplete="off" defaultValue={program?.days} {...control} />}
+        </FormField>
+        <FormField name="period" label={d.period} error={errorText("period")}>
+          {(control) => (
+            <select {...control} defaultValue={program?.period ?? ""}>
+              <option value="" disabled>{d.choose}</option>
+              {periods.map((p) => <option key={p} value={p}>{d.periods[p]}</option>)}
+            </select>
+          )}
+        </FormField>
       </FormSection>
       <FormSection title={t.arabic}>{texts("ar")}</FormSection>
       <FormSection title={t.english}>{texts("en")}</FormSection>

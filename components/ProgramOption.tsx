@@ -1,3 +1,4 @@
+import type { Dictionary } from "@/lib/dictionary";
 import { formatDate, formatDays, type Lang } from "@/lib/i18n";
 import type { ProgramSummary } from "@/lib/programs";
 
@@ -6,10 +7,11 @@ type Props = {
   chosen: boolean;
   onChoose: () => void;
   lang: Lang;
+  d: Dictionary;
 };
 
 /** A program as a card that is chosen by pressing it. */
-export function ProgramOption({ program, chosen, onChoose, lang }: Props) {
+export function ProgramOption({ program, chosen, onChoose, lang, d }: Props) {
   return (
     <div
       className={`flex h-full flex-col rounded-lg border-2 transition-colors ${
@@ -30,7 +32,7 @@ export function ProgramOption({ program, chosen, onChoose, lang }: Props) {
           <span className="block text-lg leading-snug font-bold">{program.title[lang]}</span>
           <span className="mt-1 block text-sm text-muted">
             {formatDate(program.start, lang)} <span aria-hidden="true">|</span> {formatDays(program.days, lang)}{" "}
-            <span aria-hidden="true">|</span> {program.venue[lang]}
+            <span aria-hidden="true">|</span> {d.periods[program.period]}
           </span>
         </span>
       </label>

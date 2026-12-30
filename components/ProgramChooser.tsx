@@ -53,6 +53,7 @@ export function ProgramChooser({ programs, lang, d, onChosen }: Props) {
                 onChosen?.();
               }}
               lang={lang}
+              d={d}
             />
           </li>
         ))}

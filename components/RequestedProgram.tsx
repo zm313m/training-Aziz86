@@ -18,7 +18,7 @@ export async function RequestedProgram({ program, decision, lang, d }: Props) {
         <p className="text-sm text-muted">{categoryOf(program).title[lang]}</p>
       </div>
       <p className="text-sm">
-        {formatDate(program.start, lang)} ({formatDays(program.days, lang)})
+        {formatDate(program.start, lang)} ({formatDays(program.days, lang)} | {d.periods[program.period]})
         <span className="block text-muted">{formatHijri(hijri, lang)}</span>
       </p>
       {decision && (

@@ -24,3 +24,34 @@ insert into public.programs (category, season, title_ar, title_en, goal_ar, goal
 ('development','2026-2027','تبسيط الإجراءات وتحسين العمليات','Simplifying and Improving Processes','تمكين المشاركين من إعادة تصميم الإجراءات لتكون أقصر وأوضح.','Enable participants to redesign procedures so they are shorter and clearer.',array['رسم خريطة الإجراء الحالي.','رصد الخطوات التي لا تضيف قيمة.','تصميم إجراء محسّن واختباره.','توثيق الإجراء الجديد ونشره.'],array['Map the current process.','Find steps that add no value.','Design and test an improved process.','Document and roll out the new process.'],'2027-04-04'::date,4,20,'القاعة التجريبية (ب)','Demo Hall B'),
 ('development','2026-2027','أساسيات التحول الرقمي','Digital Transformation Basics','بناء فهم مشترك للتحول الرقمي ودور الكوادر في إنجاحه.','Build a shared understanding of digital transformation and the team''s role in it.',array['تقييم الجاهزية الرقمية للإدارة.','ترتيب الخدمات المرشحة للرقمنة.','كتابة متطلبات المستخدم بوضوح.','مراعاة خصوصية البيانات وسهولة الوصول.'],array['Assess a department''s digital readiness.','Prioritise services to digitise.','Write clear user requirements.','Account for data privacy and accessibility.'],'2027-05-02'::date,3,15,'عن بُعد','Online'),
 ('development','2026-2027','تحليل البيانات لدعم القرار','Data Analysis for Decisions','تطوير مهارة تحويل البيانات إلى معلومات تفيد متخذ القرار.','Develop the skill of turning data into information decision-makers can use.',array['تنظيف البيانات والتحقق من جودتها.','استخدام مقاييس إحصائية أساسية.','اختيار الرسم البياني المناسب.','كتابة توصية مدعومة بالأرقام.'],array['Clean data and check its quality.','Use basic statistical measures.','Choose the right chart.','Write a recommendation backed by numbers.'],'2027-06-13'::date,5,25,'المختبر التجريبي','Demo Lab');
+
+-- Senior programs are held in the evening, all others in the morning.
+update public.programs set period = 'evening' where category = 'senior' and season = '2026-2027';
+update public.programs p set audience_ar = a.ar, audience_en = a.en
+from (values
+  ('Strategic Leadership in Government', 'الوكلاء والوكلاء المساعدون', 'Undersecretaries and assistant undersecretaries'),
+  ('Making and Evaluating Public Policy', 'القيادات المسؤولة عن السياسات والتخطيط', 'Leaders responsible for policy and planning'),
+  ('Leading Through Crisis', 'القيادات المسؤولة عن الطوارئ واستمرارية العمل', 'Leaders responsible for emergencies and continuity'),
+  ('Governance and Accountability', 'القيادات المسؤولة عن الرقابة والحوكمة', 'Leaders responsible for oversight and governance'),
+  ('Operational Planning and Performance', 'مديرو إدارات التخطيط والمتابعة', 'Directors of planning and follow-up'),
+  ('Leading High-Performing Teams', 'مديرو الإدارات في جميع التخصصات', 'Department directors in all fields'),
+  ('Managing Government Projects', 'مديرو المشاريع والمهندسون', 'Project managers and engineers'),
+  ('Managing Organisational Change', 'مديرو الموارد البشرية والتطوير الإداري', 'Directors of human resources and administrative development'),
+  ('Essential Supervisory Skills', 'رؤساء الأقسام الجدد', 'New section heads'),
+  ('Appraising Staff Performance', 'رؤساء الأقسام والمراقبون المسؤولون عن التقييم', 'Section heads and controllers who appraise staff'),
+  ('Problem Solving and Decisions', 'رؤساء الأقسام والمراقبون في جميع التخصصات', 'Section heads and controllers in all fields'),
+  ('Communicating Well with Staff', 'رؤساء الأقسام وفرق العلاقات العامة', 'Section heads and public relations teams'),
+  ('Excellence in Public Service', 'موظفو خدمة المراجعين والاستقبال', 'Public service and reception staff'),
+  ('Writing Letters and Reports', 'الإعلاميون وموظفو السكرتارية والمراسلات', 'Media, secretarial and correspondence staff'),
+  ('Time and Priority Management', 'الموظفون الإداريون في جميع التخصصات', 'Administrative staff in all fields'),
+  ('Digital Office Tools', 'الموظفون الإداريون ومدخلو البيانات', 'Administrative and data entry staff'),
+  ('Legal Drafting of Decisions and Contracts', 'القانونيون', 'Legal specialists'),
+  ('Financial Analysis and Budgeting', 'المحاسبون والماليون', 'Accountants and finance specialists'),
+  ('Engineering Project Supervision', 'المهندسون', 'Engineers'),
+  ('Information Security and Data Protection', 'اختصاصيو تقنية المعلومات', 'IT specialists'),
+  ('Training Needs Analysis', 'اختصاصيو التدريب والموارد البشرية', 'Training and human resources specialists'),
+  ('Simplifying and Improving Processes', 'اختصاصيو التطوير الإداري', 'Administrative development specialists'),
+  ('Digital Transformation Basics', 'فرق التحول الرقمي', 'Digital transformation teams'),
+  ('Data Analysis for Decisions', 'محللو البيانات والإحصائيون', 'Data analysts and statisticians')
+) as a (title, ar, en)
+where p.title_en = a.title and p.season = '2026-2027' and p.audience_ar = '';
