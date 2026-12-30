@@ -9,17 +9,19 @@ type Props = {
   request: ListedRequest;
   /** Given when the list should say who is in charge */
   staffLabel?: string;
-  nobody: string;
+  nobody?: string;
+  /** Where it leads, when not to the staff's page */
+  href?: string;
   lang: Lang;
   d: Dictionary;
 };
 
-/** One request in the staff's list. */
-export function RequestRow({ request: r, staffLabel, nobody, lang, d }: Props) {
+/** One request in a list. */
+export function RequestRow({ request: r, staffLabel, nobody, href, lang, d }: Props) {
   return (
     <li>
       <Link
-        href={`/${lang}/admin/requests/${r.id}`}
+        href={href ?? `/${lang}/admin/requests/${r.id}`}
         prefetch={false}
         className="grid gap-x-6 gap-y-2 px-4 py-4 transition-colors hover:bg-mist md:grid-cols-[1fr_1fr_13rem] md:items-center"
       >

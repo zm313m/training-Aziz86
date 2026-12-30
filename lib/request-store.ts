@@ -8,7 +8,7 @@ export type Decision = "approved" | "rejected";
 
 export type SavedRequest = Nomination & {
   reference: string;
-  /** Secret part of the manager's page address. Only the participant's page gets it. */
+  /** Secret part of the manager's page address, for requests from before managers had accounts. Only the participant's page gets it. */
   managerToken?: string;
   submittedAt: Date;
   program: Program;
@@ -37,8 +37,8 @@ export type RequestRow = {
   program: ProgramRow;
 };
 
-/** Saves a request. A participant may have three in the season, each for another program, not counting rejected ones. */
-export const saveRequest = (token: string, programId: string, values: Nomination) =>
+/** Saves a request. A participant may have three in the season, each for another program, not counting rejected ones. It goes to the account of the manager with this civil ID. */
+export const saveRequest = (token: string, programId: string, values: Nomination, managerCivilId: string) =>
   call<{ token: string } | { error: ErrorCode }>("submit_request", {
     p_program_id: Number(programId),
     p_season: season,
@@ -52,6 +52,7 @@ export const saveRequest = (token: string, programId: string, values: Nomination
     p_mobile: values.mobile,
     p_email: values.email,
     p_reason: values.reason,
+    p_manager_civil_id: managerCivilId,
   }, token);
 
 export const toRequest = (row: RequestRow): SavedRequest => ({

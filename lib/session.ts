@@ -22,11 +22,14 @@ export type Account = {
   started?: Partial<Profile>;
   /** What they may do on the admin page, if they are of the staff */
   access?: Access;
+  /** How many requests wait for them as a direct manager. Missing for those who never got one. */
+  approvals?: number;
 };
 
 type AccountRow = {
   email: string;
   profile: { full_name: string; department: string; birth_date: string; phone: string; civil_id: string | null } | null;
+  approvals: number | null;
   access: (Omit<Access, "canEditPrograms"> & { can_edit_programs: boolean }) | null;
 };
 
@@ -79,6 +82,7 @@ export const getAccount = cache(async (): Promise<Account | undefined> => {
       email,
       profile: known && p?.civil_id ? { ...known, civilId: p.civil_id } : undefined,
       started: known,
+      approvals: row.approvals ?? undefined,
       access: a
         ? { id: a.id, name: a.name, role: a.role, categories: a.categories, canEditPrograms: a.can_edit_programs }
         : undefined,

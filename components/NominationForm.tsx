@@ -76,6 +76,9 @@ export function NominationForm({ programs, employee, lang, d }: Props) {
 
       <FormSection title={d.nomination}>
         <p className="text-muted sm:col-span-2">{d.approvalNote}</p>
+        <FormField name="managerCivilId" label={d.managerCivilId} hint={d.civilIdHint} error={errors.managerCivilId && d.errors[errors.managerCivilId]} wide>
+          {(control) => <input type="text" inputMode="numeric" autoComplete="off" {...control} />}
+        </FormField>
         <FormField name="reason" label={d.reason} hint={d.optional} error={errors.reason && d.errors[errors.reason]} wide>
           {(control) => <textarea {...control} rows={4} maxLength={maxReason} />}
         </FormField>

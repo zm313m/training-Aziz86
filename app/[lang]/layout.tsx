@@ -35,6 +35,9 @@ export default async function LangLayout({ children, params }: Props & { childre
   // Without an account there is nowhere to go yet. When the database does not answer, the page itself says so.
   const account = await getAccount().catch(() => undefined);
   const pages = [{ path: "", label: d.home }, { path: "/profile", label: d.profile }];
+  if (account?.approvals !== undefined) {
+    pages.push({ path: "/approvals", label: account.approvals ? `${d.approvals} (${account.approvals})` : d.approvals });
+  }
   if (account?.access) pages.push({ path: "/admin", label: adminTexts[lang].title });
 
   return (

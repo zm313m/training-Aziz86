@@ -61,9 +61,11 @@ export default async function NominationPage({ params }: Props) {
         )}
         {!decision && (
           <section className="space-y-4 rounded-lg border-t-4 border-gold bg-mist p-5">
-            <h2 className="text-xl font-bold">{d.sendToManager}</h2>
-            <p>{d.sendToManagerText}</p>
-            <CopyLink id="manager-link" label={d.managerLink} path={`/${lang}/approval/${found.managerToken}`} d={d} />
+            <h2 className="text-xl font-bold">{found.managerToken ? d.sendToManager : d.sentToManager}</h2>
+            <p>{found.managerToken ? d.sendToManagerText : d.sentToManagerText}</p>
+            {found.managerToken && (
+              <CopyLink id="manager-link" label={d.managerLink} path={`/${lang}/approval/${found.managerToken}`} d={d} />
+            )}
           </section>
         )}
         {!signedAt && !rejectionReason && (

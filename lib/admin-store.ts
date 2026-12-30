@@ -18,7 +18,7 @@ type RequestSummary = {
   decision: Decision | null;
   signed_at: string | null;
 };
-type ListRow = RequestSummary & {
+export type ListRow = RequestSummary & {
   category: string;
   title_ar: string;
   title_en: string;
@@ -37,6 +37,14 @@ const toListed = (row: RequestSummary): Omit<ListedRequest, "category" | "progra
 export const isId = (id: string) => /^\d{1,15}$/.test(id);
 
 /** One page of this season's requests, newest first. */
+/** A row of a list that covers many programs. */
+export const fromListRow = (row: ListRow): ListedRequest => ({
+  ...toListed(row),
+  category: row.category,
+  program: { ar: row.title_ar, en: row.title_en },
+  staffName: row.staff_name ?? undefined,
+});
+
 export async function listRequests(token: string, { search, category, status, staff, page }: Filters): Promise<RequestPage> {
   const found = await call<{ total: number; rows: ListRow[] }>(
     "staff_requests",
@@ -45,12 +53,7 @@ export async function listRequests(token: string, { search, category, status, st
   );
   return {
     total: found.total,
-    rows: found.rows.map((row) => ({
-      ...toListed(row),
-      category: row.category,
-      program: { ar: row.title_ar, en: row.title_en },
-      staffName: row.staff_name ?? undefined,
-    })),
+    rows: found.rows.map(fromListRow),
   };
 }
 
@@ -73,9 +76,9 @@ export async function countRequests(token: string) {
 
 export async function findRequest(token: string, id: string) {
   if (!isId(id)) return undefined;
-  type Row = RequestRow & { staff_name: string | null; decided_by: string | null };
+  type Row = RequestRow & { staff_name: string | null; decided_by: string | null; manager_name: string | null };
   const row = await call<Row | null>("admin_request", { p_id: Number(id) }, token);
-  return row ? { ...toRequest(row), staffName: row.staff_name, decidedBy: row.decided_by } : undefined;
+  return row ? { ...toRequest(row), staffName: row.staff_name, decidedBy: row.decided_by, managerName: row.manager_name } : undefined;
 }
 
 /** Records a decision. The first one counts and is never replaced. */

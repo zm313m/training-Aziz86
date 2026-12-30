@@ -12,7 +12,7 @@ export function SiteNav({ items, label, signOut, lang }: Props) {
   const pathname = usePathname();
   return (
     <nav aria-label={label} className="sticky top-0 z-20 border-b border-line bg-white shadow-sm print:hidden">
-      <div className="mx-auto flex w-full max-w-5xl items-center px-1 sm:px-6">
+      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center px-1 sm:px-6">
         {items.map(({ path, label: name }) => {
           const href = `/${lang}${path}`;
           const active = path ? pathname.startsWith(href) : pathname === href;
