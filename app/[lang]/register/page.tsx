@@ -31,7 +31,7 @@ export default async function RegisterPage({ params }: Props) {
         crumbLabel={d.breadcrumb}
         crumbs={[{ label: d.home, href: `/${lang}` }, { label: d.formTitle }]}
       >
-        {d.formIntro}
+        {d.formIntro} {d.limitNote}
       </PageHeading>
       <div className="max-w-3xl">
         <p className="mb-8 rounded-md border border-gold bg-[#fbf6ee] px-4 py-3">{d.formWarning}</p>

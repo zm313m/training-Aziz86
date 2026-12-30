@@ -37,7 +37,7 @@ export type RequestRow = {
   program: ProgramRow;
 };
 
-/** Saves a request. A participant may have one in the season, not counting rejected ones. */
+/** Saves a request. A participant may have three in the season, each for another program, not counting rejected ones. */
 export const saveRequest = (token: string, programId: string, values: Nomination) =>
   call<{ token: string } | { error: ErrorCode }>("submit_request", {
     p_program_id: Number(programId),
