@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Counts } from "./admin-counts";
 import type { Filters, ListedRequest, RequestPage } from "./admin-filters";
 import { kuwaitDay } from "./i18n";
@@ -37,7 +38,6 @@ const toListed = (row: RequestSummary): Omit<ListedRequest, "category" | "progra
 
 export const isId = (id: string) => /^\d{1,15}$/.test(id);
 
-/** One page of this season's requests, newest first. */
 /** A row of a list that covers many programs. */
 export const fromListRow = (row: ListRow): ListedRequest => ({
   ...toListed(row),
@@ -46,6 +46,7 @@ export const fromListRow = (row: ListRow): ListedRequest => ({
   staffName: row.staff_name ?? undefined,
 });
 
+/** One page of this season's requests, newest first. */
 export async function listRequests(token: string, { search, category, status, staff, page }: Filters): Promise<RequestPage> {
   const found = await call<{ total: number; rows: ListRow[] }>(
     "staff_requests",
@@ -73,11 +74,11 @@ export async function listProgramRequests(token: string, program: number): Promi
   return rows.map((row) => ({ ...toListed(row), civilId: row.civil_id, jobTitle: row.job_title, department: row.department, mobile: row.mobile }));
 }
 
-/** How many requests each program has. Programs without any are left out. */
-export async function countRequests(token: string) {
+/** How many requests each program has. Programs without any are left out. Asked once for the menu and the page together. */
+export const countRequests = cache(async (token: string) => {
   const rows = await call<(Counts & { program_id: number })[]>("admin_stats", { p_season: season }, token);
   return new Map<number, Counts>(rows.map(({ program_id, ...counts }) => [program_id, counts]));
-}
+});
 
 export async function findRequest(token: string, id: string) {
   if (!isId(id)) return undefined;

@@ -13,6 +13,8 @@ type Props = {
   nobody?: string;
   /** Given when the list shows people's photos: the address, or null for the first letter of the name */
   photo?: string | null;
+  /** Whether the whole list has one status, said above it */
+  sameStatus?: boolean;
   /** Where it leads, when not to the staff's page */
   href?: string;
   lang: Lang;
@@ -20,7 +22,7 @@ type Props = {
 };
 
 /** One request in a list. */
-export function RequestRow({ request: r, staffLabel, nobody, photo, href, lang, d }: Props) {
+export function RequestRow({ request: r, staffLabel, nobody, photo, sameStatus, href, lang, d }: Props) {
   return (
     <li>
       <Link
@@ -41,9 +43,11 @@ export function RequestRow({ request: r, staffLabel, nobody, photo, href, lang, 
           {staffLabel && <span className="block text-sm text-muted wrap-anywhere">{staffLabel}: <bdi>{r.staffName ?? nobody}</bdi></span>}
         </span>
         <span className="md:text-end">
-          <span className={`inline-block rounded-md border px-3 py-0.5 text-sm font-bold ${statusStyles[r.status]}`}>
-            {d.status[r.status]}
-          </span>
+          {!sameStatus && (
+            <span className={`inline-block rounded-md border px-3 py-0.5 text-sm font-bold ${statusStyles[r.status]}`}>
+              {d.status[r.status]}
+            </span>
+          )}
           <span className="mt-1 block text-sm text-muted">
             <bdi>{r.reference}</bdi> | {formatDate(r.day, lang)}
           </span>

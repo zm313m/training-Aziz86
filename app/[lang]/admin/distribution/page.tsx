@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin/AdminPage";
+import { ChoiceLinks } from "@/components/admin/ChoiceLinks";
 import { DistributionForm } from "@/components/admin/DistributionForm";
 import { TransferLog } from "@/components/admin/TransferLog";
-import { canDistribute, inCategories } from "@/lib/access";
+import { canDistribute, inCategories, isAdmin } from "@/lib/access";
 import { requireStaff } from "@/lib/admin-session";
-import { countRequests } from "@/lib/admin-store";
 import { adminTexts } from "@/lib/admin-texts";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
 import { getPrograms } from "@/lib/program-store";
-import { listStaff, readTransfers } from "@/lib/staff-store";
+import { listStaff, listStaffDetails, readTransfers } from "@/lib/staff-store";
 
 export { adminMetadata as generateMetadata } from "@/lib/admin-metadata";
 
@@ -19,35 +19,49 @@ export default async function Distribution({ params, searchParams }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const { token, access } = await requireStaff(lang, canDistribute);
-  const [all, staff, counts, transfers, { staff: wanted }] = await Promise.all([
+  const [all, staff, details, transfers, { staff: wanted }] = await Promise.all([
     getPrograms(),
     listStaff(token),
-    countRequests(token),
+    isAdmin(access) ? listStaffDetails(token) : undefined,
     readTransfers(token),
     searchParams,
   ]);
   const d = dictionaries[lang];
   const t = adminTexts[lang];
-  const start = wanted === "none" || staff.some((s) => String(s.id) === wanted) ? String(wanted) : "";
+  const programs = all.filter((p) => inCategories(access, p.category));
+  const free = programs.filter((p) => !p.staffId);
+  const person = staff.find((s) => String(s.id) === wanted);
+  const shown = person ? programs.filter((p) => p.staffId === person.id) : wanted === "none" ? free : programs;
+  const heads: Record<string, string[]> = {};
+  for (const s of details ?? []) {
+    if (s.role === "head" && s.active) for (const id of s.categories) (heads[id] ??= []).push(s.name);
+  }
+  const path = `/${lang}/admin/distribution`;
+  const choices = [
+    { href: path, label: `${t.allPrograms} (${programs.length})`, chosen: !person && wanted !== "none" },
+    { href: `${path}?staff=none`, label: `${t.nobody} (${free.length})`, chosen: wanted === "none" },
+  ];
+  if (person) choices.push({ href: `${path}?staff=${person.id}`, label: `${person.name} (${shown.length})`, chosen: true });
 
   return (
     <AdminPage title={t.distribution} access={access} lang={lang} d={d} t={t}>
       <p className="mb-6 text-lg text-muted">{t.distributionText}</p>
+      <div className="mb-8"><ChoiceLinks label={t.show} choices={choices} /></div>
       <DistributionForm
-        key={start}
-        programs={all.filter((p) => inCategories(access, p.category))}
+        key={String(wanted)}
+        programs={shown}
         staff={staff}
-        waiting={Object.fromEntries([...counts].map(([id, c]) => [id, c.review]))}
-        start={start}
+        heads={details && heads}
+        ofOne={Boolean(person)}
         lang={lang}
         d={d}
         t={t}
       />
-      <section className="mt-12">
-        <h2 className="text-2xl font-bold">{t.log}</h2>
+      <details className="mt-12 border-t border-line pt-4">
+        <summary className="cursor-pointer py-2 text-lg font-bold">{t.log}</summary>
         <p className="mb-4 text-muted">{t.logText}</p>
         <TransferLog transfers={transfers} lang={lang} t={t} />
-      </section>
+      </details>
     </AdminPage>
   );
 }

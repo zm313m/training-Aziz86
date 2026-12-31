@@ -6,6 +6,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteNav, type NavItem } from "@/components/SiteNav";
 import { dictionaries } from "@/lib/dictionary";
+import { addCounts } from "@/lib/admin-counts";
+import { countRequests } from "@/lib/admin-store";
 import { adminTexts } from "@/lib/admin-texts";
 import { dirOf, isLang } from "@/lib/i18n";
 import { getAccount } from "@/lib/session";
@@ -36,7 +38,13 @@ export default async function LangLayout({ children, params }: Props & { childre
   // Without an account there is nowhere to go yet. When the database does not answer, the page itself says so.
   const account = await getAccount().catch(() => undefined);
   const pages: NavItem[] = [{ path: "", label: d.home }, { path: "/profile", label: d.profile }];
-  if (account?.access) pages.push({ path: "/requests", also: "/admin/requests", label: adminTexts[lang].requests });
+  if (account?.access) {
+    // The number says how many wait for a decision. Without it the page still opens.
+    const counts = await countRequests(account.token).catch(() => undefined);
+    const waiting = addCounts(counts?.values() ?? []).review;
+    const name = adminTexts[lang].requests;
+    pages.push({ path: "/requests", also: "/admin/requests", label: waiting ? `${name} (${waiting})` : name });
+  }
   if (account?.approvals !== undefined) {
     pages.push({ path: "/approvals", label: account.approvals ? `${d.approvals} (${account.approvals})` : d.approvals });
   }

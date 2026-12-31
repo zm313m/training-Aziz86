@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { buttonClass } from "@/components/ButtonLink";
-import { FormField } from "@/components/FormField";
 import { ProgramCard } from "@/components/ProgramCard";
 import type { AdminTexts } from "@/lib/admin-texts";
 import { categories } from "@/lib/categories";
@@ -11,129 +9,103 @@ import type { Lang } from "@/lib/i18n";
 import type { Program } from "@/lib/programs";
 import { assign } from "@/lib/staff-actions";
 import type { StaffMember } from "@/lib/staff-store";
+import { GiveTo } from "./GiveTo";
 
 type Props = {
   programs: Program[];
   staff: StaffMember[];
-  /** Requests of each program that still need a decision */
-  waiting: Record<number, number>;
-  /** Whose programs to show first: "", "none" or an id */
-  start: string;
+  /** The section heads of each category. Only an admin is told. */
+  heads?: Record<string, string[]>;
+  /** Whether the programs are all of one person, who may hand over all of them */
+  ofOne: boolean;
   lang: Lang;
   d: Dictionary;
   t: AdminTexts;
 };
 
-const smallButton = "min-h-11 font-semibold text-gold-dark underline underline-offset-4";
-
-/** Tick programs, then give them to someone. The same way moves them from one to another. */
-export function DistributionForm({ programs, staff, waiting, start, lang, d, t }: Props) {
-  const [show, setShow] = useState(start);
-  const [ticked, setTicked] = useState<number[]>([]);
+/** The programs of each category, with who is in charge beside each. */
+export function DistributionForm({ programs, staff, heads, ofOne, lang, d, t }: Props) {
   const [message, setMessage] = useState<{ ok: boolean; text: string }>();
+  const [saving, setSaving] = useState("");
   const [pending, startTransition] = useTransition();
 
-  const nameOf = new Map(staff.map((s) => [s.id, s.active ? s.name : `${s.name} (${t.stopped})`]));
-  const shown = programs.filter((p) => show === "" || (show === "none" ? !p.staffId : String(p.staffId) === show));
-  const chosen = shown.filter((p) => ticked.includes(p.id)).map((p) => p.id);
-
-  const tick = (ids: number[], on: boolean) =>
-    setTicked((now) => (on ? [...new Set([...now, ...ids])] : now.filter((id) => !ids.includes(id))));
-
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending || chosen.length === 0) return;
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const to = String(data.get("to") ?? "");
-    if (!to) return setMessage({ ok: false, text: t.errors.required });
+  /** `place` says which list was used, so that only its button waits. */
+  const give = (place: string, chosen: Program[]) => (to: number | null) => {
+    if (pending) return;
+    setSaving(place);
     setMessage(undefined);
     startTransition(async () => {
-      const result = await assign(chosen, to === "none" ? null : Number(to), String(data.get("reason") ?? "")).catch(() => undefined);
-      if (result?.status === "ok") {
-        setTicked([]);
-        form.reset();
-        setMessage({ ok: true, text: t.assigned });
-      } else setMessage({ ok: false, text: t.failures[result?.reason ?? "failed"] });
+      const result = await assign(chosen.map((p) => p.id), to, "").catch(() => undefined);
+      const who = staff.find((s) => s.id === to)?.name ?? t.nobody;
+      const what = chosen.length === 1 ? chosen[0].title[lang] : `${d.programs} (${chosen.length})`;
+      setMessage(result?.status === "ok" ? { ok: true, text: `${t.staffSaved} ${what}: ${who}` } : { ok: false, text: t.failures[result?.reason ?? "failed"] });
     });
-  }
+  };
+  const shared = { staff, d, t };
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-2">
-        <div className="w-full sm:w-72">
-          <FormField name="show" label={t.show}>
-            {(control) => (
-              <select {...control} value={show} onChange={(event) => { setShow(event.target.value); setTicked([]); }}>
-                <option value="">{t.all}</option>
-                <option value="none">{t.nobody}</option>
-                {staff.map((s) => <option key={s.id} value={s.id}>{nameOf.get(s.id)} ({s.programs})</option>)}
-              </select>
-            )}
-          </FormField>
-        </div>
-        {shown.length > 0 && <button type="button" onClick={() => tick(shown.map((p) => p.id), true)} className={smallButton}>{t.selectAll}</button>}
-        {chosen.length > 0 && <button type="button" onClick={() => setTicked([])} className={smallButton}>{t.clearSelection}</button>}
+      <div role="status" className="sticky top-14 z-10">
+        {message && (
+          <p className={`mb-4 rounded-lg border border-line border-s-4 bg-white p-4 font-semibold shadow-md wrap-anywhere ${message.ok ? "border-s-gold" : "border-s-danger text-danger"}`}>
+            {message.text}
+          </p>
+        )}
       </div>
-      {shown.length === 0 && <p className="rounded-lg border border-line p-6 text-center text-lg text-muted">{t.noneHere}</p>}
-      <div className="space-y-8">
+      {programs.length === 0 && <p className="rounded-lg border border-line p-6 text-center text-lg text-muted">{t.noneHere}</p>}
+      {ofOne && programs.length > 1 && (
+        <div className="mb-8 rounded-lg bg-mist p-4 sm:max-w-xl">
+          <GiveTo label={t.giveThese} pending={pending && saving === "these"} onGive={give("these", programs)} {...shared} />
+        </div>
+      )}
+      <div className="space-y-10">
         {categories.map((category) => {
-          const own = shown.filter((p) => p.category === category.id);
+          const own = programs.filter((p) => p.category === category.id);
           if (own.length === 0) return null;
           return (
-            <fieldset key={category.id}>
-              <legend className="mb-3 text-xl font-bold">{category.title[lang]}</legend>
-              <div className="space-y-3">
-                {own.map((program) => (
-                  <label key={program.id} className="flex cursor-pointer items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={ticked.includes(program.id)}
-                      onChange={(event) => tick([program.id], event.target.checked)}
-                      className="size-6 shrink-0 accent-gold-dark"
+            <section key={category.id} aria-labelledby={`category-${category.id}`}>
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+                <div>
+                  <h2 id={`category-${category.id}`} className="text-xl font-bold">{category.title[lang]}</h2>
+                  {heads && (
+                    <p className="text-muted wrap-anywhere">{t.roles.head}: <bdi>{heads[category.id]?.join(lang === "ar" ? "، " : ", ") ?? t.noHead}</bdi></p>
+                  )}
+                </div>
+                {!ofOne && own.length > 1 && (
+                  <div className="w-full md:w-md">
+                    <GiveTo
+                      key={own.map((p) => p.staffId ?? 0).join()}
+                      label={t.giveCategory}
+                      pending={pending && saving === category.id}
+                      onGive={give(category.id, own)}
+                      {...shared}
                     />
-                    <span className="block min-w-0 flex-1">
-                      <ProgramCard program={program} lang={lang}>
-                        <span className="w-24 shrink-0 text-center text-sm sm:w-44">
-                          <span className={`block font-bold wrap-anywhere ${program.staffId ? "" : "text-danger"}`}>
-                            <bdi>{program.staffId ? nameOf.get(program.staffId) : t.nobody}</bdi>
-                          </span>
-                          <span className="block text-muted">{t.waiting}: {waiting[program.id] ?? 0}</span>
-                        </span>
-                      </ProgramCard>
-                    </span>
-                  </label>
-                ))}
+                  </div>
+                )}
               </div>
-            </fieldset>
+              <ul className="space-y-3">
+                {own.map((program) => (
+                  <li key={program.id}>
+                    <ProgramCard program={program} lang={lang} wraps>
+                      <div className="w-full md:w-80">
+                        <GiveTo
+                          key={program.staffId ?? 0}
+                          label={`${t.inCharge}: ${program.title[lang]}`}
+                          hideLabel
+                          current={String(program.staffId ?? "none")}
+                          pending={pending && saving === String(program.id)}
+                          onGive={give(String(program.id), [program])}
+                          {...shared}
+                        />
+                      </div>
+                    </ProgramCard>
+                  </li>
+                ))}
+              </ul>
+            </section>
           );
         })}
       </div>
-      <form
-        method="post"
-        onSubmit={onSubmit}
-        className={`mt-6 ${chosen.length > 0 ? "sticky bottom-0 z-10 rounded-t-lg border border-line border-t-4 border-t-gold bg-white p-4 shadow-lg" : ""}`}
-      >
-        <p role="status" className={`font-semibold empty:hidden ${message?.ok ? "text-[#24543a]" : "text-danger"}`}>{message?.text}</p>
-        {chosen.length > 0 && (
-          <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_auto]">
-            <p className="font-bold sm:col-span-2 lg:col-span-1 lg:pb-3">{t.selected}: {chosen.length}</p>
-            <FormField name="to" label={t.giveTo}>
-              {(control) => (
-                <select {...control} defaultValue="">
-                  <option value="" disabled>{d.choose}</option>
-                  {staff.filter((s) => s.active).map((s) => <option key={s.id} value={s.id}>{s.name} ({s.programs})</option>)}
-                  <option value="none">{t.nobody}</option>
-                </select>
-              )}
-            </FormField>
-            <FormField name="reason" label={t.transferReason} hint={d.optional}>
-              {(control) => <input type="text" autoComplete="off" maxLength={300} {...control} />}
-            </FormField>
-            <button type="submit" disabled={pending} className={`${buttonClass} sm:col-span-2 lg:col-span-1`}>{pending ? t.saving : t.assign}</button>
-          </div>
-        )}
-      </form>
     </div>
   );
 }
