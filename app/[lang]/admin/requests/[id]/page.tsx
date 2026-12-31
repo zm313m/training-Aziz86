@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
-import { AdminPage } from "@/components/admin/AdminPage";
 import { RemoveRequest } from "@/components/admin/RemoveRequest";
 import { ApprovalForm } from "@/components/ApprovalForm";
+import { BackLink } from "@/components/BackLink";
 import { buttonClass } from "@/components/ButtonLink";
+import { Container } from "@/components/Container";
 import { DetailList } from "@/components/DetailList";
 import { RejectionNote } from "@/components/RejectionNote";
 import { RequestedProgram } from "@/components/RequestedProgram";
@@ -34,7 +35,9 @@ export default async function AdminRequest({ params }: { params: Promise<{ lang:
   if (decision) handling.push([t.decisionMail, found.mailed ? t.mailSent : t.mailNotSent]);
 
   return (
-    <AdminPage title={t.request} access={access} lang={lang} d={d} t={t}>
+    <Container className="py-8 sm:py-10">
+      <BackLink href={`/${lang}/requests/${program.id}`}>{program.title[lang]}</BackLink>
+      <h1 className="mt-4 mb-6 text-3xl font-bold sm:text-4xl">{t.request}</h1>
       <div className="max-w-3xl space-y-8">
         <div className="flex flex-wrap items-center gap-4">
           <StatusBadge status={decision ?? (signedAt ? "review" : "pending")} d={d} />
@@ -47,7 +50,7 @@ export default async function AdminRequest({ params }: { params: Promise<{ lang:
         <DetailList items={handling} />
         <section className="rounded-lg border-t-4 border-gold bg-mist p-5">
           <h2 className="mb-4 text-xl font-bold">{d.participant}</h2>
-          <DetailList items={await nominationDetails(found, lang, d)} />
+          <DetailList items={nominationDetails(found, lang, d)} />
         </section>
         {rejectionReason && <RejectionNote reason={rejectionReason} d={d} />}
         {decision || !signedAt ? (
@@ -64,6 +67,6 @@ export default async function AdminRequest({ params }: { params: Promise<{ lang:
         )}
         {isAdmin(access) && <RemoveRequest id={id} lang={lang} d={d} t={t} />}
       </div>
-    </AdminPage>
+    </Container>
   );
 }

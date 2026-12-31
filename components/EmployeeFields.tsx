@@ -1,11 +1,8 @@
 import type { Dictionary } from "@/lib/dictionary";
-import type { Lang } from "@/lib/i18n";
 import { educationLevels, type Employee, type FieldErrors, type FieldName } from "@/lib/nomination";
 import { FormField } from "./FormField";
-import { HireDateField } from "./HireDateField";
 
 type Props = {
-  lang: Lang;
   d: Dictionary;
   errors: FieldErrors;
   /** Details that are already known */
@@ -15,7 +12,7 @@ type PlainField = "civilId" | "jobTitle" | "entity" | "department" | "mobile" | 
 type InputProps = Pick<React.ComponentProps<"input">, "type" | "inputMode">;
 
 /** The employee's details in the nomination form. */
-export function EmployeeFields({ lang, d, errors, employee }: Props) {
+export function EmployeeFields({ d, errors, employee }: Props) {
   const errorText = (name: FieldName) => {
     const code = errors[name];
     return code && d.errors[code];
@@ -33,7 +30,9 @@ export function EmployeeFields({ lang, d, errors, employee }: Props) {
         {(control) => <input type="text" autoComplete="off" defaultValue={employee?.fullName} {...control} />}
       </FormField>
       {input("civilId", d.civilIdHint, { inputMode: "numeric" })}
-      <HireDateField lang={lang} d={d} error={errorText("hireDate")} defaultDay={employee?.hireDate} />
+      <FormField name="hireDate" label={d.hireDate} error={errorText("hireDate")}>
+        {(control) => <input type="date" autoComplete="off" defaultValue={employee?.hireDate} {...control} />}
+      </FormField>
       {input("jobTitle")}
       <FormField name="education" label={d.education} error={errorText("education")}>
         {(control) => (

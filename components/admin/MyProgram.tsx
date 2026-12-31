@@ -21,7 +21,7 @@ export function MyProgram({ program, counts, inCharge, lang, d, t }: Props) {
   const category = categoryOf(program);
   return (
     <Link
-      href={`/${lang}/admin/my/${program.id}`}
+      href={`/${lang}/requests/${program.id}`}
       prefetch={false}
       className="flex h-full flex-col rounded-lg border border-line border-t-4 bg-white p-5 transition-shadow hover:shadow-md"
       style={{ borderTopColor: category.color }}

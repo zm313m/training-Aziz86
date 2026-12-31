@@ -48,6 +48,12 @@
   margin: 0;
 }
 
+/* The list of participants is a wide table that can run over several pages. */
+@page roster {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
 @media print {
   /* Slightly smaller text keeps a full form on one page. */
   html {
@@ -58,6 +64,14 @@
     border: 0;
     box-shadow: none;
     padding: 14mm;
+    print-color-adjust: exact;
+  }
+
+  .roster-sheet {
+    page: roster;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
     print-color-adjust: exact;
   }
 }

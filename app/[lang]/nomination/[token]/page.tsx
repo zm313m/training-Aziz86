@@ -89,7 +89,7 @@ export default async function NominationPage({ params }: Props) {
             <PrintSheet
               program={program}
               decision={decision}
-              details={await nominationDetails(found, lang, d)}
+              details={nominationDetails(found, lang, d)}
               lang={lang}
               d={d}
             />

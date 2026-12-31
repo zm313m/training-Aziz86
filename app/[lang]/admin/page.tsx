@@ -3,13 +3,11 @@ import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { CategoryStats } from "@/components/admin/CategoryStats";
 import { MyPrograms } from "@/components/admin/MyPrograms";
-import { RequestList } from "@/components/admin/RequestList";
 import { StatTiles } from "@/components/admin/StatTiles";
 import { canDistribute, inCategories, isAdmin, looksAfter } from "@/lib/access";
 import { addCounts } from "@/lib/admin-counts";
-import { noFilters } from "@/lib/admin-filters";
 import { requireStaff } from "@/lib/admin-session";
-import { countRequests, listRequests } from "@/lib/admin-store";
+import { countRequests } from "@/lib/admin-store";
 import { adminTexts } from "@/lib/admin-texts";
 import { dictionaries } from "@/lib/dictionary";
 import { isLang } from "@/lib/i18n";
@@ -18,18 +16,16 @@ import { listStaff } from "@/lib/staff-store";
 
 export { adminMetadata as generateMetadata } from "@/lib/admin-metadata";
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ done?: string | string[] }> };
+type Props = { params: Promise<{ lang: string }> };
 
-export default async function AdminHome({ params, searchParams }: Props) {
+export default async function AdminHome({ params }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const { token, access } = await requireStaff(lang);
-  const [first, counts, all, staff, { done }] = await Promise.all([
-    listRequests(token, noFilters),
+  const [counts, all, staff] = await Promise.all([
     countRequests(token),
     getPrograms(),
     canDistribute(access) ? listStaff(token) : [],
-    searchParams,
   ]);
   const programs = all.filter((p) => looksAfter(access, p));
   const waiting = programs.filter((p) => !p.staffId && canDistribute(access) && inCategories(access, p.category)).length;
@@ -41,9 +37,6 @@ export default async function AdminHome({ params, searchParams }: Props) {
 
   return (
     <AdminPage title={own ? `${t.welcome} ${access.name}` : t.title} access={access} lang={lang} d={d} t={t}>
-      {done === "deleted" && (
-        <p role="status" className="mb-8 rounded-lg border border-line border-s-4 border-s-gold bg-white p-4 font-semibold">{t.requestDeleted}</p>
-      )}
       {programs.length === 0 && <p className="mb-8 rounded-lg bg-mist p-5 text-lg">{t.noPrograms}</p>}
       {waiting > 0 && (
         <p className="mb-8 flex flex-wrap items-center justify-between gap-x-4 rounded-lg border border-line border-s-4 border-s-gold bg-white px-4 py-2 font-semibold">
@@ -77,10 +70,6 @@ export default async function AdminHome({ params, searchParams }: Props) {
             <CategoryStats programs={programs} counts={counts} lang={lang} t={t} />
           </>
         )}
-      </section>
-      <section aria-labelledby="requests" className="mt-12">
-        <h2 id="requests" className="mb-4 text-2xl font-bold">{t.requests}</h2>
-        <RequestList first={first} staff={staff} lang={lang} d={d} t={t} />
       </section>
     </AdminPage>
   );

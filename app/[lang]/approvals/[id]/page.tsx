@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApprovalView } from "@/components/ApprovalView";
+import { BackLink } from "@/components/BackLink";
 import { Container } from "@/components/Container";
 import { decideMine } from "@/lib/actions";
 import { findApproval } from "@/lib/approval-store";
@@ -26,9 +26,7 @@ export default async function MyApprovalPage({ params }: Props) {
 
   return (
     <Container className="py-8 sm:py-10">
-      <Link href={`/${lang}/approvals`} className="mb-4 inline-flex min-h-11 items-center font-semibold text-gold-dark underline underline-offset-4">
-        {d.allApprovals}
-      </Link>
+      <div className="mb-4"><BackLink href={`/${lang}/approvals`}>{d.allApprovals}</BackLink></div>
       <ApprovalView request={found} photo={found.photo ?? null} save={decideMine.bind(null, id)} lang={lang} d={d} />
     </Container>
   );

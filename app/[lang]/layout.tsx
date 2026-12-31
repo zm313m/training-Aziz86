@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { HelpSection } from "@/components/HelpSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SiteNav } from "@/components/SiteNav";
+import { SiteNav, type NavItem } from "@/components/SiteNav";
 import { dictionaries } from "@/lib/dictionary";
 import { adminTexts } from "@/lib/admin-texts";
 import { dirOf, isLang } from "@/lib/i18n";
@@ -35,7 +35,8 @@ export default async function LangLayout({ children, params }: Props & { childre
   const d = dictionaries[lang];
   // Without an account there is nowhere to go yet. When the database does not answer, the page itself says so.
   const account = await getAccount().catch(() => undefined);
-  const pages = [{ path: "", label: d.home }, { path: "/profile", label: d.profile }];
+  const pages: NavItem[] = [{ path: "", label: d.home }, { path: "/profile", label: d.profile }];
+  if (account?.access) pages.push({ path: "/requests", also: "/admin/requests", label: adminTexts[lang].requests });
   if (account?.approvals !== undefined) {
     pages.push({ path: "/approvals", label: account.approvals ? `${d.approvals} (${account.approvals})` : d.approvals });
   }

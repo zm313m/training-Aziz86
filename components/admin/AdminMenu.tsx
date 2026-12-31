@@ -13,7 +13,7 @@ export function AdminMenu({ access, lang, d, t }: Props) {
   const root = `/${lang}/admin`;
   const path = usePathname();
   const items = [
-    { href: root, label: isAdmin(access) ? t.requests : t.myPage, shown: true },
+    { href: root, label: isAdmin(access) ? t.statistics : t.myPage, shown: true },
     { href: `${root}/distribution`, label: t.distribution, shown: canDistribute(access) },
     { href: `${root}/programs`, label: d.programs, shown: canEditPrograms(access) },
     { href: `${root}/staff`, label: t.staff, shown: isAdmin(access) },

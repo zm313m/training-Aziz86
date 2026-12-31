@@ -16,7 +16,7 @@ export function RemoveRequest({ id, lang, d, t }: Props) {
   async function remove() {
     const result = await deleteRequest(id).catch(() => undefined);
     if (result?.status !== "ok") return t.failures[result?.reason ?? "failed"];
-    router.push(`/${lang}/admin?done=deleted`);
+    router.push(`/${lang}/requests?done=deleted`);
   }
 
   return <ConfirmDelete title={t.removeRequest} text={t.removeRequestText} confirm={t.confirmRemoveRequest} cancel={d.cancel} remove={remove} />;

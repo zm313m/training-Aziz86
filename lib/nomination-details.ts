@@ -1,21 +1,15 @@
 import type { Dictionary } from "./dictionary";
-import { formatHijri, toHijri, type HijriDate } from "./hijri";
 import { formatDate, kuwaitDay, type Lang } from "./i18n";
 import type { educationLevels } from "./nomination";
-import { getHijri } from "./hijri-date";
 import type { SavedRequest } from "./request-store";
 
 /** A saved nomination as label and value pairs, ready to show. */
-export async function nominationDetails(n: SavedRequest, lang: Lang, d: Dictionary) {
-  const submitted = kuwaitDay(n.submittedAt);
-  const bothDates = (day: string, hijri: HijriDate) => `${formatDate(day, lang)}\n${formatHijri(hijri, lang)}`;
-
+export function nominationDetails(n: SavedRequest, lang: Lang, d: Dictionary) {
   const details: [string, string][] = [
     [d.reference, n.reference],
-    [d.nominationDate, bothDates(submitted, await getHijri(submitted))],
+    [d.nominationDate, formatDate(kuwaitDay(n.submittedAt), lang)],
     [d.fullName, n.fullName],
-    // The hire date is personal, so its Hijri date is worked out here and not sent to another site.
-    [d.hireDate, bothDates(n.hireDate, toHijri(n.hireDate))],
+    [d.hireDate, formatDate(n.hireDate, lang)],
     [d.civilId, n.civilId],
     [d.jobTitle, n.jobTitle],
     [d.education, d.educationOptions[n.education as (typeof educationLevels)[number]]],

@@ -1,8 +1,9 @@
 import type { Counts } from "./admin-counts";
 import type { Filters, ListedRequest, RequestPage } from "./admin-filters";
 import { kuwaitDay } from "./i18n";
+import type { Nomination } from "./nomination";
 import type { ProgramValues } from "./program-form";
-import { season, type Program } from "./programs";
+import { season } from "./programs";
 import { toRequest, type Decision, type RequestRow } from "./request-store";
 import type { SignedForm } from "./signed-file";
 import { ask, call } from "./supabase";
@@ -57,15 +58,19 @@ export async function listRequests(token: string, { search, category, status, st
   };
 }
 
-/** The requests of one program, newest first. */
-export async function listProgramRequests(token: string, program: Program): Promise<ListedRequest[]> {
+/** A request in the list of its program, with what the printed list needs. */
+export type ProgramRequest = Omit<ListedRequest, "category" | "program"> & Pick<Nomination, "civilId" | "jobTitle" | "department" | "mobile">;
+
+/** The requests of one program, by name. */
+export async function listProgramRequests(token: string, program: number): Promise<ProgramRequest[]> {
   const filter = new URLSearchParams({
-    program_id: `eq.${program.id}`,
-    select: "id,reference,full_name,entity,submitted_at,decision,signed_at",
-    order: "submitted_at.desc,id.desc",
+    program_id: `eq.${program}`,
+    select: "id,reference,full_name,civil_id,job_title,entity,department,mobile,submitted_at,decision,signed_at",
+    order: "full_name,id",
   });
-  const rows = await ask<RequestSummary[]>(`rest/v1/requests?${filter}`, { token });
-  return rows.map((row) => ({ ...toListed(row), category: program.category, program: program.title }));
+  type Row = RequestSummary & { civil_id: string; job_title: string; department: string; mobile: string };
+  const rows = await ask<Row[]>(`rest/v1/requests?${filter}`, { token });
+  return rows.map((row) => ({ ...toListed(row), civilId: row.civil_id, jobTitle: row.job_title, department: row.department, mobile: row.mobile }));
 }
 
 /** How many requests each program has. Programs without any are left out. */

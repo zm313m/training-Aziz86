@@ -71,7 +71,7 @@ export function NominationForm({ programs, employee, lang, d }: Props) {
 
       <FormSection title={d.participant}>
         <p className="text-muted sm:col-span-2">{d.filledIn}</p>
-        <EmployeeFields lang={lang} d={d} errors={errors} employee={employee} />
+        <EmployeeFields d={d} errors={errors} employee={employee} />
       </FormSection>
 
       <FormSection title={d.nomination}>
