@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { LinkedPassword } from "@/components/LinkedPassword";
 import { NewPassword } from "@/components/NewPassword";
 import { PasswordCard } from "@/components/PasswordCard";
 import { dictionaries } from "@/lib/dictionary";
@@ -19,15 +20,16 @@ export default async function NewPasswordPage({ params, searchParams }: Props) {
   if (!isLang(lang)) notFound();
   const { token } = await searchParams;
   const d = dictionaries[lang];
-  const whole = typeof token === "string" && token.length > 0;
+  // The email of Supabase puts what is needed after the #, which only the browser can read.
+  if (typeof token !== "string" || !token) return <LinkedPassword lang={lang} d={d} />;
 
   return (
     <PasswordCard
       title={d.newPasswordTitle}
-      text={whole ? d.newPasswordText : d.authErrors.linkEnded}
+      text={d.newPasswordText}
       link={{ href: `/${lang}/forgot-password`, label: d.askNewLink }}
     >
-      {whole && <NewPassword token={token} lang={lang} d={d} />}
+      <NewPassword link={token} lang={lang} d={d} />
     </PasswordCard>
   );
 }

@@ -7,6 +7,7 @@ import type { Lang } from "./i18n";
 import { photoSrc } from "./photo";
 import type { Profile } from "./profile";
 import { accessCookie, refreshCookie, sessionCookies, type Session } from "./session-cookies";
+import { site } from "./site";
 import { ask, call, SupabaseError } from "./supabase";
 
 // Server only. Supabase keeps the emails and passwords, and checks them.
@@ -67,8 +68,9 @@ export const checkPassword = (email: string, password: string) =>
 export const makeAccount = (email: string, password: string) =>
   ask<Partial<Session>>("auth/v1/signup", { method: "POST", body: { email, password } });
 
-/** Supabase sends a link to this email, if there is such an account. */
-export const sendResetLink = (email: string) => ask("auth/v1/recover", { method: "POST", body: { email } });
+/** Supabase sends a link to this email, if there is such an account. The link comes back to the page for a new password. */
+export const sendResetLink = (email: string, lang: Lang) =>
+  ask(`auth/v1/recover?${new URLSearchParams({ redirect_to: `${site}/${lang}/new-password` })}`, { method: "POST", body: { email } });
 
 /** Uses the key of a link from the email, which works once. Undefined when it no longer works. */
 export const openResetLink = (key: string) =>

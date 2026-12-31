@@ -3,10 +3,10 @@ import { formatDate, langs, dirOf } from "./i18n";
 import { sendMail } from "./mail";
 import type { Decision } from "./request-store";
 import { call } from "./supabase";
+import { site } from "./site";
 
 // Server only. The email that says a request was approved or rejected.
 
-const site = "https://training-aziz86.vercel.app";
 type Row = {
   email: string;
   full_name: string;

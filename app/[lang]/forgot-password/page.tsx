@@ -20,7 +20,7 @@ export default async function ForgotPasswordPage({ params }: Props) {
 
   return (
     <PasswordCard title={d.forgotTitle} text={d.forgotText} link={{ href: `/${lang}`, label: d.backToSignIn }}>
-      <ForgotPassword d={d} />
+      <ForgotPassword lang={lang} d={d} />
     </PasswordCard>
   );
 }
