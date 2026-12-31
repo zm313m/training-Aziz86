@@ -42,8 +42,7 @@ type AccountRow = {
   approvals: number | null;
   new_answers: number;
   open_questions: number | null;
-  open_resets: number | null;
-  access: (Omit<Access, "canEditPrograms" | "openQuestions" | "openResets"> & { can_edit_programs: boolean }) | null;
+  access: (Omit<Access, "canEditPrograms" | "openQuestions"> & { can_edit_programs: boolean }) | null;
 };
 
 /** The reason Supabase refused, in words the page has. Anything unexpected is thrown on. */
@@ -64,6 +63,29 @@ export const checkPassword = (email: string, password: string) =>
 /** Makes an account. There is no session yet if Supabase wants the email confirmed first. */
 export const makeAccount = (email: string, password: string) =>
   ask<Partial<Session>>("auth/v1/signup", { method: "POST", body: { email, password } });
+
+/** Supabase sends a link to this email, if there is such an account. */
+export const sendResetLink = (email: string) => ask("auth/v1/recover", { method: "POST", body: { email } });
+
+/** Uses the key of a link from the email, which works once. Undefined when it no longer works. */
+export const openResetLink = (key: string) =>
+  ask<Session>("auth/v1/verify", { method: "POST", body: { type: "recovery", token_hash: key } }).catch((error) => {
+    if (error instanceof SupabaseError && error.status < 500 && error.status !== 429) return undefined;
+    throw error;
+  });
+
+/** Changes the password and ends the account's other sessions. False when Supabase finds it too weak. */
+export async function setPassword(token: string, password: string) {
+  try {
+    await ask("auth/v1/user", { method: "PUT", token, body: { password } });
+  } catch (error) {
+    if (error instanceof SupabaseError && error.code === "weak_password") return false;
+    // They chose the password they already had, which is fine.
+    if (!(error instanceof SupabaseError && error.code === "same_password")) throw error;
+  }
+  await ask("auth/v1/logout?scope=others", { method: "POST", token }).catch((error) => console.error("Could not end the other sessions", error));
+  return true;
+}
 
 export async function startSession(session: Session) {
   const jar = await cookies();
@@ -108,7 +130,6 @@ export const getAccount = cache(async (): Promise<Account | undefined> => {
             categories: a.categories,
             canEditPrograms: a.can_edit_programs,
             openQuestions: row.open_questions ?? undefined,
-            openResets: row.open_resets ?? undefined,
           }
         : undefined,
     };

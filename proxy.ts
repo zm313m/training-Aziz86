@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { accessCookie, refreshCookie, renewSession, sessionCookies } from "@/lib/session-cookies";
 import { SupabaseError } from "@/lib/supabase";
 
-// Open without an account: the home page, where people sign in, the page for a forgotten password, the manager's private link and the link to join the staff.
-const open = /^\/(ar|en)(\/(sign-in|forgot-password|approval\/[^/]+|admin\/join\/[^/]+))?\/?$/;
+// Open without an account: the home page, where people sign in, the pages for a forgotten password, the manager's private link and the link to join the staff.
+const open = /^\/(ar|en)(\/(sign-in|forgot-password|new-password|approval\/[^/]+|admin\/join\/[^/]+))?\/?$/;
 
 /**
  * Runs before every page. Renews a session that has ended, and sends visitors to the home page to sign in.

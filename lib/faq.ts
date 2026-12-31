@@ -47,8 +47,8 @@ export const faq: { question: Text; answer: Text }[] = [
   {
     question: { ar: "نسيت كلمة المرور، ماذا أفعل؟", en: "What if I forget my password?" },
     answer: {
-      ar: "اضغط «دخول» ثم «نسيت كلمة المرور؟» وأرسل بريدك. بعد أن تتأكد الإدارة من هويتك تعطيك رمزًا تختار به كلمة جديدة.",
-      en: "Press Sign in, then Forgot your password?, and send your email. The administration makes sure who you are and gives you a code to choose a new one.",
+      ar: "اضغط «دخول» ثم «نسيت كلمة المرور؟» واكتب بريدك المسجّل. يصلك رابط بالبريد تختار منه كلمة جديدة.",
+      en: "Press Sign in, then Forgot your password?, and enter the email of your account. We send you a link to choose a new one.",
     },
   },
 ];

@@ -4,16 +4,6 @@ import type { Lang } from "./i18n";
 
 const ar = {
   title: "لوحة الإدارة",
-  passwords: "كلمات المرور",
-  passwordsText: "هؤلاء نسوا كلمة المرور. اتصل بالشخص على رقمه المسجّل هنا وتأكد من هويته قبل أن تعطيه الرمز. لا تعطه لمن يتصل بك من رقم آخر.",
-  noResets: "لا توجد طلبات.",
-  askedOn: "تاريخ الطلب",
-  giveCode: "إعطاء رمز",
-  newCode: "رمز جديد",
-  codeIs: "أعطه هذا الرمز:",
-  codeNote: "يعمل مرة واحدة خلال 24 ساعة. لن يظهر مرة أخرى بعد مغادرة الصفحة.",
-  codeGiven: "أُعطي رمزًا ولم يستخدمه بعد. الرمز الجديد يلغي السابق.",
-  dismissReset: "حذف الطلب",
   questions: "الاستفسارات",
   questionsWaiting: "بانتظار الرد",
   questionsAnswered: "تم الرد عليها",
@@ -166,16 +156,6 @@ export type Result = { status: "ok" } | { status: "refused"; reason: Failure };
 
 const en: AdminTexts = {
   title: "Admin page",
-  passwords: "Passwords",
-  passwordsText: "These people forgot their password. Call them on the number shown here and make sure who they are before you give the code. Do not give it to someone who calls you from another number.",
-  noResets: "There are no requests.",
-  askedOn: "Asked on",
-  giveCode: "Give a code",
-  newCode: "New code",
-  codeIs: "Give them this code:",
-  codeNote: "It works once, within 24 hours. It is not shown again after you leave this page.",
-  codeGiven: "A code was given and is not used yet. A new code replaces it.",
-  dismissReset: "Delete request",
   questions: "Questions",
   questionsWaiting: "Waiting for an answer",
   questionsAnswered: "Answered",

@@ -14,7 +14,7 @@ export class SupabaseError extends Error {
 }
 
 type Options = {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: object;
   /** Proof of who signed in. Without it, the call is made as a visitor. */
   token?: string;
