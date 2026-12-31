@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return isLang(lang) ? { title: dictionaries[lang].notices } : {};
 }
 
-/** Where the bell leads: the person's approved requests. */
+/** Where the bell leads: the decisions on the person's requests. */
 export default async function NotificationsPage({ params }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
@@ -29,15 +29,24 @@ export default async function NotificationsPage({ params }: Props) {
         {notices.length === 0 && <p className="rounded-lg bg-mist p-5">{d.noNotices}</p>}
         <ul className="space-y-4">
           {notices.map((n) => (
-            <li key={n.id} className="rounded-lg border border-s-4 border-line border-s-[#2f6b45] bg-white p-4 sm:p-5">
+            <li key={n.id} className={`rounded-lg border border-s-4 border-line bg-white p-4 sm:p-5 ${n.decision === "approved" ? "border-s-[#2f6b45]" : "border-s-danger"}`}>
               <p className="text-sm text-muted">
                 {formatDate(kuwaitDay(n.decidedAt), lang)}
                 {n.isNew && <strong className="ms-2 rounded bg-gold-dark px-2 py-0.5 text-white">{d.newNotice}</strong>}
               </p>
-              <p className="mt-1 font-semibold text-[#24543a]">{d.noticeApproved}</p>
+              <p className={`mt-1 font-semibold ${n.decision === "approved" ? "text-[#24543a]" : "text-danger"}`}>
+                {n.decision === "approved" ? d.noticeApproved : d.noticeRejected}
+              </p>
               <p className="text-lg font-bold wrap-anywhere">{n.program[lang]}</p>
-              <p className="mb-4 text-sm text-muted">{formatDate(n.startDate, lang)}</p>
-              <ButtonLink href={`/${lang}/nomination/${n.token}`}>{d.openRequest}</ButtonLink>
+              <p className="text-sm text-muted">{formatDate(n.startDate, lang)}</p>
+              {n.reason && (
+                <p className="mt-2 wrap-anywhere whitespace-pre-line">
+                  <strong>{d.rejectionReason}:</strong> <bdi>{n.reason}</bdi>
+                </p>
+              )}
+              <div className="mt-4">
+                <ButtonLink href={`/${lang}/nomination/${n.token}`}>{d.openRequest}</ButtonLink>
+              </div>
             </li>
           ))}
         </ul>

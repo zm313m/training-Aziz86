@@ -48,7 +48,7 @@ export default async function LangLayout({ children, params }: Props & { childre
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-white focus:p-3">
           {d.skip}
         </a>
-        <SiteHeader person={account && { name: account.name, photo: account.photo, notices: account.newApprovals }} lang={lang} d={d} />
+        <SiteHeader person={account && { name: account.name, photo: account.photo, notices: account.newDecisions }} lang={lang} d={d} />
         {account && <SiteNav items={pages} label={d.mainMenu} signOut={d.signOut} lang={lang} />}
         <main id="main">{children}</main>
         <HelpSection canAsk={Boolean(account?.profile)} lang={lang} d={d} />

@@ -54,6 +54,9 @@ export const saveRequest = (token: string, programId: string, values: Nomination
     p_reason: values.reason,
   }, token);
 
+/** Whether the signed form can be sent: until the decision, or once for a request approved before the form came first. */
+export const takesSignedForm = ({ decision, signedAt }: SavedRequest) => !decision || (decision === "approved" && !signedAt);
+
 export const toRequest = (row: RequestRow): SavedRequest => ({
   reference: row.reference,
   managerToken: row.manager_token ?? undefined,
@@ -90,7 +93,7 @@ export const findByManagerToken = (token: string) => find("p_manager_token", tok
 export const saveDecision = (managerToken: string, decision: Decision, reason: string) =>
   call<void>("decide_request", { p_manager_token: managerToken, p_decision: decision, p_reason: reason });
 
-/** Keeps the signed form, in place of any earlier one. Only an approved request takes it. */
+/** Keeps the signed form, in place of any earlier one, until there is a decision. */
 export async function saveSignedFile(token: string, type: SignedType, bytes: Uint8Array) {
   const saved = await call<boolean>("save_signed_form", {
     p_participant_token: token,

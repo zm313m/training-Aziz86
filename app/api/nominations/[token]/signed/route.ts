@@ -1,4 +1,5 @@
-import { findByToken, readSignedFile, saveSignedFile } from "@/lib/request-store";
+import { revalidatePath } from "next/cache";
+import { findByToken, readSignedFile, saveSignedFile, takesSignedForm } from "@/lib/request-store";
 import { getAccount } from "@/lib/session";
 import { showSignedForm } from "@/lib/show-signed-form";
 import { detectType, maxSignedBytes, type UploadError } from "@/lib/signed-file";
@@ -19,7 +20,7 @@ export async function POST(request: Request, { params }: Context) {
     const { token } = await params;
     const found = await findByToken(token);
     if (!found) return refuse("failed", 404);
-    if (found.decision !== "approved") return refuse("failed", 409);
+    if (!takesSignedForm(found)) return refuse("failed", 409);
 
     const file = (await request.formData()).get("file");
     if (!(file instanceof File) || file.size === 0) return refuse("missing", 400);
@@ -30,6 +31,7 @@ export async function POST(request: Request, { params }: Context) {
     if (!type) return refuse("type", 415);
 
     await saveSignedFile(token, type, bytes);
+    revalidatePath("/", "layout");
     return Response.json({ ok: true });
   } catch (error) {
     console.error("Could not save signed form", error);

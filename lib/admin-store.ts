@@ -31,7 +31,7 @@ const toListed = (row: RequestSummary): Omit<ListedRequest, "category" | "progra
   fullName: row.full_name,
   entity: row.entity,
   day: kuwaitDay(new Date(row.submitted_at)),
-  status: row.signed_at ? "received" : (row.decision ?? "review"),
+  status: row.decision ?? (row.signed_at ? "review" : "pending"),
 });
 
 export const isId = (id: string) => /^\d{1,15}$/.test(id);

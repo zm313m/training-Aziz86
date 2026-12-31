@@ -12,8 +12,8 @@ export const faq: { question: Text; answer: Text }[] = [
   {
     question: { ar: "كيف أسجّل في دورة؟", en: "How do I register for a program?" },
     answer: {
-      ar: "ادخل بحسابك، واختر الفئة، ثم اضغط «اختيار البرنامج». أكمل النموذج، ثم أرسل الطلب.",
-      en: "Sign in, open a category and choose a program. Complete the form and send the request.",
+      ar: "ادخل بحسابك، واختر الفئة، ثم اضغط «اختيار البرنامج». أكمل النموذج وأرسله، ثم اطبعه ليوقّعه مسؤولك المباشر، وارفعه في صفحة الطلب.",
+      en: "Sign in, open a category and choose a program. Complete the form and send it, then print it for your direct manager to sign and upload it on the request page.",
     },
   },
   {
@@ -26,12 +26,12 @@ export const faq: { question: Text; answer: Text }[] = [
   {
     question: { ar: "من يوافق على طلبي؟", en: "Who approves my request?" },
     answer: {
-      ar: "تراجعه الإدارة وتوافق عليه أو ترفضه، ويظهر القرار في صفحة طلبك. عند الموافقة يظهر لك تنبيه في الجرس أعلى الصفحة، وتصلك رسالة على بريدك المسجّل.",
-      en: "The administration reviews it and approves or rejects it. The decision appears on your request page. When it is approved, the bell at the top of the page tells you and an email is sent to your registered address.",
+      ar: "يوقّع مسؤولك المباشر النموذج أولًا، وبعد أن ترفعه توافق عليه الإدارة أو ترفضه. يظهر لك القرار في الجرس أعلى الصفحة، وتصلك رسالة على بريدك المسجّل.",
+      en: "Your direct manager signs the form first. After you upload it, the administration approves or rejects the request. The bell at the top of the page tells you the decision and an email is sent to your registered address.",
     },
   },
   {
-    question: { ar: "ماذا أفعل بعد الموافقة؟", en: "What do I do once it is approved?" },
+    question: { ar: "كيف أرفع النموذج الموقّع؟", en: "How do I upload the signed form?" },
     answer: {
       ar: "افتح صفحة طلبك بمسح رمز QR الذي حفظته، واطبع النموذج ليوقّعه مسؤولك، ثم صوّره وارفعه في الصفحة نفسها.",
       en: "Open your request page by scanning the QR code you saved, and print the form for your manager to sign. Then take a photo of it and upload it on the same page.",

@@ -31,13 +31,13 @@ export default async function AdminRequest({ params }: { params: Promise<{ lang:
   const handling: [string, string][] = [[t.inCharge, found.staffName ?? t.nobody]];
   if (found.managerName) handling.push([t.directManager, found.managerName]);
   if (decision) handling.push([t.decidedBy, found.decidedBy ?? t.directManager]);
-  if (decision === "approved") handling.push([t.approvalMail, found.mailed ? t.mailSent : t.mailNotSent]);
+  if (decision) handling.push([t.decisionMail, found.mailed ? t.mailSent : t.mailNotSent]);
 
   return (
     <AdminPage title={t.request} access={access} lang={lang} d={d} t={t}>
       <div className="max-w-3xl space-y-8">
         <div className="flex flex-wrap items-center gap-4">
-          <StatusBadge status={signedAt ? "received" : (decision ?? "review")} d={d} />
+          <StatusBadge status={decision ?? (signedAt ? "review" : "pending")} d={d} />
           {signedAt && (
             <a href={`/api/admin/requests/${id}/signed`} target="_blank" rel="noreferrer" className={buttonClass}>
               {t.signedForm}
@@ -50,10 +50,11 @@ export default async function AdminRequest({ params }: { params: Promise<{ lang:
           <DetailList items={await nominationDetails(found, lang, d)} />
         </section>
         {rejectionReason && <RejectionNote reason={rejectionReason} d={d} />}
-        {decision ? (
+        {decision || !signedAt ? (
           <section>
             <h2 className="mb-3 text-xl font-bold">{d.requestedProgram}</h2>
             <RequestedProgram program={program} decision={decision} lang={lang} d={d} />
+            {!decision && <p className="mt-4 rounded-lg bg-mist p-5">{t.waitForForm}</p>}
           </section>
         ) : (
           <>

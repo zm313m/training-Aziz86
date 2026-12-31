@@ -4,6 +4,6 @@ import { getAccount } from "@/lib/session";
 export async function GET() {
   const account = await getAccount().catch(() => undefined);
   return account
-    ? Response.json({ count: account.newApprovals }, { headers: { "Cache-Control": "no-store" } })
+    ? Response.json({ count: account.newDecisions }, { headers: { "Cache-Control": "no-store" } })
     : new Response(null, { status: 401 });
 }

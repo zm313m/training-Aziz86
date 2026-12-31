@@ -7,7 +7,6 @@ export const statusStyles: Record<Status, string> = {
   approved: "border-[#2f6b45] bg-[#eef6f0] text-[#24543a]",
   rejected: "border-danger bg-white text-danger",
   pending: "border-gold bg-[#fbf6ee] text-gold-deep",
-  received: "border-[#2f6b45] bg-[#eef6f0] text-[#24543a]",
 };
 
 export function StatusBadge({ status, d }: { status: Status; d: Dictionary }) {

@@ -14,7 +14,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { dictionaries } from "@/lib/dictionary";
 import { formatDate, isLang, kuwaitDay } from "@/lib/i18n";
 import { nominationDetails } from "@/lib/nomination-details";
-import { findByToken } from "@/lib/request-store";
+import { findByToken, takesSignedForm } from "@/lib/request-store";
 import { requireAccount } from "@/lib/session";
 
 type Props = { params: Promise<{ lang: string; token: string }> };
@@ -40,15 +40,16 @@ export default async function NominationPage({ params }: Props) {
 
   const { program, decision, rejectionReason, signedAt } = found;
   const d = dictionaries[lang];
-  const step = signedAt ? 4 : decision ? 2 : 1;
+  const step = decision ? 4 : signedAt ? 3 : 1;
+  const canUpload = takesSignedForm(found);
 
   return (
     <Container className="py-8 sm:py-10 print:max-w-none print:p-0">
       <div className="max-w-3xl space-y-8 print:max-w-none">
         <div className="space-y-5 print:hidden">
           <h1 className="text-3xl font-bold sm:text-4xl">{d.formTitle}</h1>
-          <StatusBadge status={signedAt ? "received" : decision === "approved" ? "pending" : (decision ?? "review")} d={d} />
-          {!rejectionReason && <ProgressSteps steps={d.steps} current={step} label={d.stepsLabel} />}
+          <StatusBadge status={decision ?? (signedAt ? "review" : "pending")} d={d} />
+          {(signedAt || !decision) && !rejectionReason && <ProgressSteps steps={d.steps} current={step} label={d.stepsLabel} />}
         </div>
 
         {rejectionReason && (
@@ -61,24 +62,27 @@ export default async function NominationPage({ params }: Props) {
           </>
         )}
         {!decision && (
-          <section className="space-y-4 rounded-lg border-t-4 border-gold bg-mist p-5">
-            <h2 className="text-xl font-bold">{found.managerToken ? d.sendToManager : d.requestSent}</h2>
-            <p>{found.managerToken ? d.sendToManagerText : d.requestSentText}</p>
+          <section className="space-y-4 rounded-lg border-t-4 border-gold bg-mist p-5 print:hidden">
+            <h2 className="text-xl font-bold">{found.managerToken ? d.sendToManager : signedAt ? d.requestSent : d.signFirst}</h2>
+            <p>{found.managerToken ? d.sendToManagerText : signedAt ? d.requestSentText : d.signFirstText}</p>
             {found.managerToken && (
               <CopyLink id="manager-link" label={d.managerLink} path={`/${lang}/approval/${found.managerToken}`} d={d} />
             )}
           </section>
         )}
-        {!signedAt && !rejectionReason && (
+        {decision === "approved" && signedAt && (
+          <p className="rounded-lg border-t-4 border-[#2f6b45] bg-mist p-5 text-xl font-bold print:hidden">{d.requestApproved}</p>
+        )}
+        {canUpload && (
           <section className="print:hidden">
             <PageQr path={`/${lang}/nomination/${token}`} fileName={found.reference} d={d} />
           </section>
         )}
 
-        {decision === "approved" ? (
+        {decision !== "rejected" ? (
           <>
             <div className="space-y-4 print:hidden">
-              {!signedAt && <p>{d.printText}</p>}
+              {decision && !signedAt && <p>{d.printText}</p>}
               <PrintButton label={d.print} />
             </div>
 
@@ -92,7 +96,7 @@ export default async function NominationPage({ params }: Props) {
 
             <section className="rounded-lg border-t-4 border-gold bg-mist p-5 print:hidden">
               {signedAt && (
-                <div className="mb-6 border-b border-line pb-5">
+                <div className={canUpload ? "mb-6 border-b border-line pb-5" : undefined}>
                   <p>{d.receivedOn}: <strong>{formatDate(kuwaitDay(signedAt), lang)}</strong></p>
                   <a
                     href={`/api/nominations/${token}/signed`}
@@ -104,8 +108,12 @@ export default async function NominationPage({ params }: Props) {
                   </a>
                 </div>
               )}
-              <h2 className="mb-2 text-xl font-bold">{signedAt ? d.replaceTitle : d.uploadTitle}</h2>
-              <SignedUpload token={token} d={d} />
+              {canUpload && (
+                <>
+                  <h2 className="mb-2 text-xl font-bold">{signedAt ? d.replaceTitle : d.uploadTitle}</h2>
+                  <SignedUpload token={token} d={d} />
+                </>
+              )}
             </section>
           </>
         ) : (

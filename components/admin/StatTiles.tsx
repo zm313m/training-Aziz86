@@ -1,7 +1,7 @@
 import type { Counts } from "@/lib/admin-counts";
 import type { AdminTexts } from "@/lib/admin-texts";
 
-const order = ["total", "review", "approved", "rejected", "received"] as const;
+const order = ["total", "pending", "review", "approved", "rejected"] as const;
 
 /** The main numbers at the top of the admin page. */
 export function StatTiles({ counts, t }: { counts: Counts; t: AdminTexts }) {

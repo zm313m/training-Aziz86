@@ -5,8 +5,8 @@ import { statuses, type Filters, type RequestPage } from "./admin-filters";
 import { getStaff } from "./admin-session";
 import { isId, listRequests, removeProgram, removeRequest, saveAdminDecision, writeProgram } from "./admin-store";
 import type { Failure, Result } from "./admin-texts";
-import { mailApproval } from "./approval-mail";
 import { getCategory } from "./categories";
+import { mailDecision } from "./decision-mail";
 import { cleanCivilId, maxReason } from "./nomination";
 import { parseProgram, type ProgramErrors } from "./program-form";
 import { SupabaseError } from "./supabase";
@@ -46,7 +46,7 @@ export async function decideAsAdmin(id: string, decision: string, reason: string
     const signedIn = await getStaff();
     if (signedIn) {
       await saveAdminDecision(signedIn.token, id, decision, text);
-      if (decision === "approved") await mailApproval(signedIn.token, id);
+      await mailDecision(signedIn.token, id);
     }
     refreshPages();
     return "ok";

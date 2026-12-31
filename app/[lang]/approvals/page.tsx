@@ -21,9 +21,10 @@ export default async function ApprovalsPage({ params }: Props) {
   const { token } = await requireAccount(lang);
   const requests = await listApprovals(token);
   const d = dictionaries[lang];
+  const waiting = (status: string) => status === "review" || status === "pending";
   const groups = [
-    { title: d.waitingForMe, items: requests.filter((r) => r.status === "review"), none: d.noneWaiting },
-    { title: d.decidedByMe, items: requests.filter((r) => r.status !== "review") },
+    { title: d.waitingForMe, items: requests.filter((r) => waiting(r.status)), none: d.noneWaiting },
+    { title: d.decidedByMe, items: requests.filter((r) => !waiting(r.status)) },
   ];
 
   return (

@@ -2,7 +2,7 @@ import type { Dictionary } from "./dictionary";
 import type { Text } from "./i18n";
 
 export const pageSize = 20;
-export const statuses = ["review", "approved", "rejected", "received"] as const;
+export const statuses = ["pending", "review", "approved", "rejected"] as const;
 
 /** An empty text means "all", and so does staff 0. */
 export type Filters = { search: string; category: string; status: string; staff: number; page: number };

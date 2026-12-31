@@ -6,7 +6,7 @@ import type { Program } from "@/lib/programs";
 
 type Props = { programs: Program[]; counts: Map<number, Counts>; lang: Lang; t: AdminTexts };
 
-const parts = ["review", "approved", "rejected"] as const;
+const parts = ["pending", "review", "approved", "rejected"] as const;
 
 /** Requests in each category, and in each of its programs once it is opened. */
 export function CategoryStats({ programs, counts, lang, t }: Props) {

@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { mailApproval } from "./approval-mail";
 import { saveApproval } from "./approval-store";
+import { mailDecision } from "./decision-mail";
 import { maxReason, parseNomination, type FieldErrors } from "./nomination";
 import { saveDecision, saveRequest, type Decision } from "./request-store";
 import { getAccount } from "./session";
@@ -13,7 +13,7 @@ export type SubmitResult =
   | { status: "signedOut" }
   | { status: "failed" };
 
-/** Checks a nomination and saves it, waiting for the administration's decision. */
+/** Checks a nomination and saves it, waiting for the signed form. */
 export async function submitNomination(form: FormData): Promise<SubmitResult> {
   const { values, program, errors } = parseNomination(form);
   if (Object.keys(errors).length > 0) return { status: "invalid", errors };
@@ -59,7 +59,7 @@ export async function decideMine(id: string, decision: string, reason: string): 
     const account = await getAccount();
     if (!account) throw new Error("Not signed in");
     await saveApproval(account.token, id, checked, text);
-    if (checked === "approved") await mailApproval(account.token, id);
+    await mailDecision(account.token, id);
   });
   if (result === "ok") revalidatePath("/", "layout");
   return result;
