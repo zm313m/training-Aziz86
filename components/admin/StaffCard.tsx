@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CopyLink } from "@/components/CopyLink";
+import { isLeader } from "@/lib/access";
 import type { AdminTexts } from "@/lib/admin-texts";
 import { getCategory } from "@/lib/categories";
 import type { Dictionary } from "@/lib/dictionary";
@@ -23,7 +24,7 @@ export function StaffCard({ member: m, isMe, lang, d, t }: Props) {
           </h2>
           <p className="text-muted">
             {t.roles[m.role]}
-            {m.role === "head" && `: ${m.categories.map((id) => getCategory(id)?.title[lang]).join(lang === "ar" ? "، " : ", ")}`}
+            {isLeader(m.role) && `: ${m.categories.map((id) => getCategory(id)?.title[lang]).join(lang === "ar" ? "، " : ", ")}`}
           </p>
           {m.profile && (
             <p className="text-sm text-muted wrap-anywhere">

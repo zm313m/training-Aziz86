@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { buttonClass } from "@/components/ButtonLink";
 import { FieldError, FormField } from "@/components/FormField";
-import { roles, type Role } from "@/lib/access";
+import { isLeader, roles, type Role } from "@/lib/access";
 import type { AdminTexts } from "@/lib/admin-texts";
 import { categories } from "@/lib/categories";
 import type { Dictionary } from "@/lib/dictionary";
@@ -35,6 +35,10 @@ export function StaffForm({ member, account, isMe, lang, d, t }: Props) {
     setErrors(found);
     setMessage(d.checkFields);
     focusFirstError(formRef.current, found);
+  }
+
+  function chooseAll() {
+    formRef.current?.querySelectorAll<HTMLInputElement>("input[name=categories]").forEach((box) => { box.checked = true; });
   }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -78,7 +82,7 @@ export function StaffForm({ member, account, isMe, lang, d, t }: Props) {
           ))}
         </div>
       </fieldset>
-      {role === "head" && (
+      {isLeader(role) && (
         <fieldset aria-describedby={errors.categories && "categories-error"}>
           <legend className="mb-2 font-semibold">{t.headCategories}</legend>
           <div className="grid gap-x-6 sm:grid-cols-2">
@@ -89,6 +93,7 @@ export function StaffForm({ member, account, isMe, lang, d, t }: Props) {
               </label>
             ))}
           </div>
+          <button type="button" onClick={chooseAll} className="min-h-11 font-semibold text-gold-dark underline underline-offset-4">{t.chooseAll}</button>
           <FieldError name="categories" error={errorText("categories")} />
           <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-3 border-t border-line pt-4 font-semibold">
             <input type="checkbox" name="canEdit" defaultChecked={member?.can_edit_programs} className="size-5 shrink-0 accent-gold-dark" />

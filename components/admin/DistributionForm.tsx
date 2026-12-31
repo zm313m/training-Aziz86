@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ProgramCard } from "@/components/ProgramCard";
+import { leaders, type Leader } from "@/lib/access";
 import type { AdminTexts } from "@/lib/admin-texts";
 import { categories } from "@/lib/categories";
 import type { Dictionary } from "@/lib/dictionary";
@@ -14,8 +15,8 @@ import { GiveTo } from "./GiveTo";
 type Props = {
   programs: Program[];
   staff: StaffMember[];
-  /** The section heads of each category. Only an admin is told. */
-  heads?: Record<string, string[]>;
+  /** Who leads each category. Only an admin is told. */
+  led?: Record<string, { role: Leader; name: string }[]>;
   /** Whether the programs are all of one person, who may hand over all of them */
   ofOne: boolean;
   lang: Lang;
@@ -24,7 +25,7 @@ type Props = {
 };
 
 /** The programs of each category, with who is in charge beside each. */
-export function DistributionForm({ programs, staff, heads, ofOne, lang, d, t }: Props) {
+export function DistributionForm({ programs, staff, led, ofOne, lang, d, t }: Props) {
   const [message, setMessage] = useState<{ ok: boolean; text: string }>();
   const [saving, setSaving] = useState("");
   const [pending, startTransition] = useTransition();
@@ -67,9 +68,13 @@ export function DistributionForm({ programs, staff, heads, ofOne, lang, d, t }: 
               <div className="mb-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
                 <div>
                   <h2 id={`category-${category.id}`} className="text-xl font-bold">{category.title[lang]}</h2>
-                  {heads && (
-                    <p className="text-muted wrap-anywhere">{t.roles.head}: <bdi>{heads[category.id]?.join(lang === "ar" ? "، " : ", ") ?? t.noHead}</bdi></p>
-                  )}
+                  {led && !led[category.id] && <p className="text-muted">{t.noLeader}</p>}
+                  {leaders.map((role) => {
+                    const names = led?.[category.id]?.filter((s) => s.role === role).map((s) => s.name) ?? [];
+                    return names.length > 0 && (
+                      <p key={role} className="text-muted wrap-anywhere">{t.roles[role]}: <bdi>{names.join(lang === "ar" ? "، " : ", ")}</bdi></p>
+                    );
+                  })}
                 </div>
                 {!ofOne && own.length > 1 && (
                   <div className="w-full md:w-md">

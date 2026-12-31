@@ -19,8 +19,8 @@ type Props = {
   t: AdminTexts;
 };
 
-// The section heads come first, then the employees.
-const order = [...roles.filter((r) => r !== "admin"), "admin"] as const;
+// The employees come first, since they coordinate most programs.
+const order = roles.toReversed();
 
 /** Chooses who is in charge. Nothing changes until "Save", which shows once another person is chosen. */
 export function GiveTo({ label, hideLabel, current = "", staff, pending, onGive, d, t }: Props) {

@@ -3,7 +3,7 @@ import { AdminPage } from "@/components/admin/AdminPage";
 import { ChoiceLinks } from "@/components/admin/ChoiceLinks";
 import { DistributionForm } from "@/components/admin/DistributionForm";
 import { TransferLog } from "@/components/admin/TransferLog";
-import { canDistribute, inCategories, isAdmin } from "@/lib/access";
+import { canDistribute, inCategories, isAdmin, isLeader, type Leader } from "@/lib/access";
 import { requireStaff } from "@/lib/admin-session";
 import { adminTexts } from "@/lib/admin-texts";
 import { dictionaries } from "@/lib/dictionary";
@@ -32,9 +32,9 @@ export default async function Distribution({ params, searchParams }: Props) {
   const free = programs.filter((p) => !p.staffId);
   const person = staff.find((s) => String(s.id) === wanted);
   const shown = person ? programs.filter((p) => p.staffId === person.id) : wanted === "none" ? free : programs;
-  const heads: Record<string, string[]> = {};
-  for (const s of details ?? []) {
-    if (s.role === "head" && s.active) for (const id of s.categories) (heads[id] ??= []).push(s.name);
+  const led: Record<string, { role: Leader; name: string }[]> = {};
+  for (const { role, active, name, categories } of details ?? []) {
+    if (isLeader(role) && active) for (const id of categories) (led[id] ??= []).push({ role, name });
   }
   const path = `/${lang}/admin/distribution`;
   const choices = [
@@ -51,7 +51,7 @@ export default async function Distribution({ params, searchParams }: Props) {
         key={String(wanted)}
         programs={shown}
         staff={staff}
-        heads={details && heads}
+        led={details && led}
         ofOne={Boolean(person)}
         lang={lang}
         d={d}

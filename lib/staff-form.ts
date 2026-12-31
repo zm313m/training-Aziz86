@@ -1,5 +1,5 @@
 import type { Role } from "./access";
-import { roles } from "./access";
+import { isLeader, roles } from "./access";
 import type { AdminTexts } from "./admin-texts";
 import { categories } from "./categories";
 
@@ -17,13 +17,13 @@ export function parseStaff(form: FormData): { values: StaffValues; errors: Staff
   const role = roles.find((r) => r === form.get("role"));
   if (!role) errors.role = "required";
 
-  // Only a section head has these limits.
-  const isHead = role === "head";
+  // Only those who lead have categories.
+  const leads = isLeader(role);
   const wanted = form.getAll("categories");
-  const chosen = isHead ? categories.map((c) => c.id).filter((id) => wanted.includes(id)) : [];
-  if (isHead && chosen.length === 0) errors.categories = "categories";
+  const chosen = leads ? categories.map((c) => c.id).filter((id) => wanted.includes(id)) : [];
+  if (leads && chosen.length === 0) errors.categories = "categories";
   return {
-    values: { name, role: role ?? "employee", categories: chosen, canEditPrograms: isHead && form.get("canEdit") === "on" },
+    values: { name, role: role ?? "employee", categories: chosen, canEditPrograms: leads && form.get("canEdit") === "on" },
     errors,
   };
 }
