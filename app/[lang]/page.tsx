@@ -31,7 +31,7 @@ export default async function HomePage({ params, searchParams }: Props) {
 
   return (
     <>
-      {!account && <AccountBar next={next} asked={next !== home} d={d} />}
+      {!account && <AccountBar next={next} asked={next !== home} lang={lang} d={d} />}
       <HomeHero d={d} />
       <Container className="py-8 sm:py-10">
         {!account && done === "deleted" && (

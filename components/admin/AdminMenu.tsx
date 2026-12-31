@@ -18,6 +18,7 @@ export function AdminMenu({ access, lang, d, t }: Props) {
     { href: `${root}/programs`, label: d.programs, shown: canEditPrograms(access) },
     { href: `${root}/staff`, label: t.staff, shown: isAdmin(access) },
     { href: `${root}/questions`, label: access.openQuestions ? `${t.questions} (${access.openQuestions})` : t.questions, shown: isAdmin(access) },
+    { href: `${root}/passwords`, label: access.openResets ? `${t.passwords} (${access.openResets})` : t.passwords, shown: isAdmin(access) },
   ].filter((item) => item.shown);
   // Pages of a request or of one program belong to the first item.
   const current = items.findLast((item) => path.startsWith(item.href));

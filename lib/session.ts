@@ -42,7 +42,8 @@ type AccountRow = {
   approvals: number | null;
   new_answers: number;
   open_questions: number | null;
-  access: (Omit<Access, "canEditPrograms" | "openQuestions"> & { can_edit_programs: boolean }) | null;
+  open_resets: number | null;
+  access: (Omit<Access, "canEditPrograms" | "openQuestions" | "openResets"> & { can_edit_programs: boolean }) | null;
 };
 
 /** The reason Supabase refused, in words the page has. Anything unexpected is thrown on. */
@@ -107,6 +108,7 @@ export const getAccount = cache(async (): Promise<Account | undefined> => {
             categories: a.categories,
             canEditPrograms: a.can_edit_programs,
             openQuestions: row.open_questions ?? undefined,
+            openResets: row.open_resets ?? undefined,
           }
         : undefined,
     };

@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { signIn, signUp } from "@/lib/account-actions";
 import type { Dictionary } from "@/lib/dictionary";
+import type { Lang } from "@/lib/i18n";
 import { openFresh } from "@/lib/open-fresh";
 import { parseLogin, parseNewLogin, parseProfile } from "@/lib/profile";
 import { AccountForm } from "./AccountForm";
@@ -15,12 +17,13 @@ type Props = {
   next: string;
   /** The visitor chose a page that needs an account, so the form is open from the start */
   asked: boolean;
+  lang: Lang;
   d: Dictionary;
 };
 const modes = ["signIn", "signUp"] as const;
 
 /** Two small buttons at the top of the home page. Each opens its form in a small box underneath. */
-export function AccountBar({ next, asked, d }: Props) {
+export function AccountBar({ next, asked, lang, d }: Props) {
   const [mode, setMode] = useState<(typeof modes)[number] | undefined>(asked ? "signIn" : undefined);
 
   function enter() {
@@ -64,9 +67,14 @@ export function AccountBar({ next, asked, d }: Props) {
           >
             {asked && <p role="status" className="mb-3 text-sm font-semibold text-gold-dark">{d.signInFirst}</p>}
             {mode === "signIn" ? (
-              <AccountForm key="signIn" check={(form) => parseLogin(form).errors} send={signIn} onDone={enter} submit={d.accountButtons.signIn} d={d}>
-                {(errors) => <LoginFields d={d} errors={errors} />}
-              </AccountForm>
+              <>
+                <AccountForm key="signIn" check={(form) => parseLogin(form).errors} send={signIn} onDone={enter} submit={d.accountButtons.signIn} d={d}>
+                  {(errors) => <LoginFields d={d} errors={errors} />}
+                </AccountForm>
+                <Link href={`/${lang}/forgot-password`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-gold-dark underline underline-offset-4">
+                  {d.forgotTitle}
+                </Link>
+              </>
             ) : (
               <AccountForm
                 key="signUp"
