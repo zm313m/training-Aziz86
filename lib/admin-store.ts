@@ -76,9 +76,9 @@ export async function countRequests(token: string) {
 
 export async function findRequest(token: string, id: string) {
   if (!isId(id)) return undefined;
-  type Row = RequestRow & { staff_name: string | null; decided_by: string | null; manager_name: string | null };
+  type Row = RequestRow & { staff_name: string | null; decided_by: string | null; manager_name: string | null; mailed_at: string | null };
   const row = await call<Row | null>("admin_request", { p_id: Number(id) }, token);
-  return row ? { ...toRequest(row), staffName: row.staff_name, decidedBy: row.decided_by, managerName: row.manager_name } : undefined;
+  return row ? { ...toRequest(row), staffName: row.staff_name, decidedBy: row.decided_by, managerName: row.manager_name, mailed: Boolean(row.mailed_at) } : undefined;
 }
 
 /** Records a decision. The first one counts and is never replaced. */

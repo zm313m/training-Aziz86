@@ -31,6 +31,7 @@ export default async function AdminRequest({ params }: { params: Promise<{ lang:
   const handling: [string, string][] = [[t.inCharge, found.staffName ?? t.nobody]];
   if (found.managerName) handling.push([t.directManager, found.managerName]);
   if (decision) handling.push([t.decidedBy, found.decidedBy ?? t.directManager]);
+  if (decision === "approved") handling.push([t.approvalMail, found.mailed ? t.mailSent : t.mailNotSent]);
 
   return (
     <AdminPage title={t.request} access={access} lang={lang} d={d} t={t}>

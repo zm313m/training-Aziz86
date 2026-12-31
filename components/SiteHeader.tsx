@@ -5,8 +5,9 @@ import type { Lang } from "@/lib/i18n";
 import { Container } from "./Container";
 import { HeaderPerson } from "./HeaderPerson";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { NoticeBell } from "./NoticeBell";
 
-type Props = { /** Who is signed in */ person?: { name: string; photo?: string }; lang: Lang; d: Dictionary };
+type Props = { /** Who is signed in */ person?: { name: string; photo?: string; notices: number }; lang: Lang; d: Dictionary };
 
 export function SiteHeader({ person, lang, d }: Props) {
   return (
@@ -22,7 +23,12 @@ export function SiteHeader({ person, lang, d }: Props) {
           </span>
         </Link>
         <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-5">
-          {person && <HeaderPerson name={person.name} photo={person.photo} lang={lang} />}
+          {person && (
+            <div className="flex items-center gap-1 sm:gap-3">
+              <NoticeBell count={person.notices} label={d.notices} lang={lang} />
+              <HeaderPerson name={person.name} photo={person.photo} lang={lang} />
+            </div>
+          )}
           <LanguageSwitch lang={lang} label={d.switchTo} />
         </div>
       </Container>

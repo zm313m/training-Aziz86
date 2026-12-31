@@ -30,6 +30,8 @@ export type Account = {
   access?: Access;
   /** How many requests wait for them as a direct manager. Missing for those who never got one. */
   approvals?: number;
+  /** Approved requests of theirs that they have not opened yet */
+  newApprovals: number;
   /** Answers to their questions that they have not opened yet */
   newAnswers: number;
 };
@@ -41,6 +43,7 @@ type AccountRow = {
   profile: { full_name: string; department: string; birth_date: string; phone: string; civil_id: string | null } | null;
   approvals: number | null;
   new_answers: number;
+  new_approvals: number;
   open_questions: number | null;
   access: (Omit<Access, "canEditPrograms" | "openQuestions"> & { can_edit_programs: boolean }) | null;
 };
@@ -122,6 +125,7 @@ export const getAccount = cache(async (): Promise<Account | undefined> => {
       started: known,
       approvals: row.approvals ?? undefined,
       newAnswers: row.new_answers,
+      newApprovals: row.new_approvals ?? 0,
       access: a
         ? {
             id: a.id,

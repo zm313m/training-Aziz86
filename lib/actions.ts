@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { mailApproval } from "./approval-mail";
 import { saveApproval } from "./approval-store";
 import { maxReason, parseNomination, type FieldErrors } from "./nomination";
 import { saveDecision, saveRequest, type Decision } from "./request-store";
@@ -58,6 +59,7 @@ export async function decideMine(id: string, decision: string, reason: string): 
     const account = await getAccount();
     if (!account) throw new Error("Not signed in");
     await saveApproval(account.token, id, checked, text);
+    if (checked === "approved") await mailApproval(account.token, id);
   });
   if (result === "ok") revalidatePath("/", "layout");
   return result;

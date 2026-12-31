@@ -26,8 +26,8 @@ export const faq: { question: Text; answer: Text }[] = [
   {
     question: { ar: "من يوافق على طلبي؟", en: "Who approves my request?" },
     answer: {
-      ar: "تراجعه الإدارة وتوافق عليه أو ترفضه، ويظهر القرار في صفحة طلبك. لا يصلك تنبيه بالبريد.",
-      en: "The administration reviews it and approves or rejects it. The decision appears on your request page. No email is sent.",
+      ar: "تراجعه الإدارة وتوافق عليه أو ترفضه، ويظهر القرار في صفحة طلبك. عند الموافقة يظهر لك تنبيه في الجرس أعلى الصفحة، وتصلك رسالة على بريدك المسجّل.",
+      en: "The administration reviews it and approves or rejects it. The decision appears on your request page. When it is approved, the bell at the top of the page tells you and an email is sent to your registered address.",
     },
   },
   {
